@@ -119,6 +119,8 @@
     hotFilters: { q: '', asset: 'all', status: 'all', sort: 'dv', sortDir: 'desc', page: 1, pageSize: 50 },
     vaFiltered: [],
     vaFilters: { q: '', asset: 'all', sort: 'dv', sortDir: 'desc', page: 1, pageSize: 50 },
+    specFiltered: [],
+    specFilters: { type: 'all', ex: 'all', q: '', page: 1, pageSize: 50 },
     holdings: new Set(),
     notes: {},
     manualAdmits: {},
@@ -765,10 +767,13 @@
     if (f.mineOnly) out = out.filter((e) => e.held);
     if (f.cnOnly) out = out.filter((e) => e.isCn);
     if (q) {
+      const secTypeTxt = { warrant: 'warrant 權證', preferred: 'preferred 特別股 優先股', unit: 'unit 單位股', notes: 'notes 債券 票據', right: 'rights 供股權' };
       out = out.filter((e) =>
         e.it.s.toLowerCase().includes(q) ||
         (e.it.cn || '').toLowerCase().includes(q) ||
         (e.it.n || '').toLowerCase().includes(q) ||
+        (e.it.fn || '').toLowerCase().includes(q) ||
+        (secTypeTxt[e.it.st] || '').includes(q) ||
         (e.it.sec || '').toLowerCase().includes(q) ||
         (e.it.ind || '').toLowerCase().includes(q) ||
         (e.it.cat || '').toLowerCase().includes(q)
@@ -1925,27 +1930,53 @@
   // =========================================================================
   // 9. 排除分析、規則表、數據來源頁
   // =========================================================================
+  const SPECIAL_SEC_META = [
+    { key: 'preferred', label: '特別股 Preferred', short: '特別股', cls: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:border-violet-800/60' },
+    { key: 'warrant', label: '權證 Warrant', short: '權證', cls: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60' },
+    { key: 'unit', label: '單位股 Unit', short: 'Unit 單位股', cls: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60' },
+    { key: 'notes', label: '債券／票據 Notes', short: '債券／票據', cls: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800/60' },
+    { key: 'right', label: '供股權 Rights', short: 'Rights 供股權', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60' },
+  ];
+  const SPECIAL_SEC_MAP = Object.fromEntries(SPECIAL_SEC_META.map((m) => [m.key, m]));
+
   function renderExclusions() {
     const active = state.evals.filter((e) => !e.deduped);
     const build = (asset, chartId, tableId, totalId) => {
-      const rej = active.filter((e) => e.it.t === asset && (e.decision === 'reject' || e.decision === 'exit'));
+      const rej = active
+        .filter((e) => e.it.t === asset && (e.decision === 'reject' || e.decision === 'exit'))
+        .sort((a, b) => (b.it.dv || 0) - (a.it.dv || 0));
       const rejCn = asset === 'stock' ? rej.filter((e) => e.isCn).length : 0;
       $(totalId).textContent = `共 ${rej.length.toLocaleString()} 檔被剔除${rejCn ? `（含中概股 ${rejCn}）` : ''}`;
       const stat = new Map();
       for (const e of rej) {
         const seen = new Set();
+        const isSole = e.allFails.length === 1;
         for (const f of e.allFails) {
           if (seen.has(f.label)) continue;
           seen.add(f.label);
-          const cur = stat.get(f.label) || { label: f.label, hits: 0, sole: 0, samples: [] };
+          const cur = stat.get(f.label) || { label: f.label, hits: 0, sole: 0, soleSamples: [], hitSamples: [] };
           cur.hits++;
-          if (e.allFails.length === 1) cur.sole++;
-          if (cur.samples.length < 4) cur.samples.push(e.it.s);
+          if (isSole) {
+            cur.sole++;
+            if (cur.soleSamples.length < 4) cur.soleSamples.push(e.it.s);
+          }
+          if (cur.hitSamples.length < 3) cur.hitSamples.push(e.it.s);
           stat.set(f.label, cur);
         }
       }
       const rows = [...stat.values()].sort((a, b) => b.hits - a.hits).slice(0, 8);
-      $(tableId).innerHTML = `<table class="w-full text-xs"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500"><th class="py-2 text-left">排除原因</th><th class="py-2 text-right">命中</th><th class="py-2 text-right">只差這條</th><th class="py-2 pl-3 text-left">代表標的</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">${rows.map((r) => `<tr><td class="py-2 font-medium">${esc(r.label)}</td><td class="py-2 text-right">${r.hits.toLocaleString()}</td><td class="py-2 text-right font-semibold text-amber-600 dark:text-amber-400">${r.sole.toLocaleString()}</td><td class="py-2 pl-3">${r.samples.map((s) => `<button data-open="${esc(s)}" class="text-brand hover:underline mr-1.5">${esc(s)}</button>`).join('')}</td></tr>`).join('')}</tbody></table>`;
+      const renderSampleCell = (r) => {
+        if (r.soleSamples.length) {
+          return r.soleSamples
+            .map((s) => `<button data-open="${esc(s)}" title="僅差「${esc(r.label)}」即通過所有門檻" class="text-amber-700 dark:text-amber-400 font-medium hover:underline mr-1.5">${esc(s)}</button>`)
+            .join('');
+        }
+        const hitLinks = r.hitSamples
+          .map((s) => `<button data-open="${esc(s)}" title="同時命中多條剔除規則（含「${esc(r.label)}」）" class="text-slate-500 dark:text-slate-400 hover:text-brand hover:underline mr-1">${esc(s)}</button>`)
+          .join('');
+        return `<span class="text-slate-400">無</span>${hitLinks ? `<span class="text-[11px] text-slate-400 ml-1">（命中例：${hitLinks}）</span>` : ''}`;
+      };
+      $(tableId).innerHTML = `<table class="w-full text-xs"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500"><th class="py-2 text-left">排除原因</th><th class="py-2 text-right">命中</th><th class="py-2 text-right">只差這條</th><th class="py-2 pl-3 text-left">只差這條代表</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">${rows.map((r) => `<tr><td class="py-2 font-medium">${esc(r.label)}</td><td class="py-2 text-right tabular-nums">${r.hits.toLocaleString()}</td><td class="py-2 text-right font-semibold tabular-nums text-amber-600 dark:text-amber-400">${r.sole.toLocaleString()}</td><td class="py-2 pl-3">${renderSampleCell(r)}</td></tr>`).join('')}</tbody></table>`;
 
       if (typeof Chart !== 'undefined') {
         if (state.charts[chartId]) state.charts[chartId].destroy();
@@ -1981,6 +2012,78 @@
     $('#near-miss').innerHTML = near.length
       ? near.map((e) => `<button data-open="${esc(e.it.s)}" class="chip hover:border-brand"><strong>${esc(e.it.s)}</strong> · ${esc(e.allFails[0].label)} · ${fmtDv(e.it.dv)}</button>`).join('')
       : '<span class="text-xs text-slate-400">目前沒有符合的標的</span>';
+
+    renderSpecialSecPanel();
+  }
+
+  function renderSpecialSecPanel() {
+    const tbody = $('#spec-tbody');
+    if (!tbody) return;
+    const allSpec = state.evals.filter((e) => !e.deduped && SPECIAL_SEC_MAP[e.it.st]);
+    const counts = { all: allSpec.length };
+    for (const m of SPECIAL_SEC_META) counts[m.key] = 0;
+    for (const e of allSpec) counts[e.it.st]++;
+
+    const sf = state.specFilters;
+    const tabsEl = $('#spec-tabs');
+    if (tabsEl) {
+      const tabDefs = [{ key: 'all', label: '全部特殊結構' }, ...SPECIAL_SEC_META.map((m) => ({ key: m.key, label: m.label }))];
+      tabsEl.innerHTML = tabDefs.map((t) => {
+        const on = sf.type === t.key;
+        return `<button type="button" data-spec-type="${t.key}" class="chip ${on ? 'active' : ''}">${esc(t.label)} <span class="ml-1 opacity-70 tabular-nums">${(counts[t.key] || 0).toLocaleString()}</span></button>`;
+      }).join('');
+    }
+    $$('[data-spec-ex]').forEach((b) => b.classList.toggle('active', b.dataset.specEx === sf.ex));
+
+    let list = allSpec;
+    if (sf.type !== 'all') list = list.filter((e) => e.it.st === sf.type);
+    if (sf.ex !== 'all') list = list.filter((e) => (e.it.ex || '').toUpperCase().includes(sf.ex));
+    const q = (sf.q || '').trim().toLowerCase();
+    if (q) {
+      list = list.filter((e) => {
+        const m = SPECIAL_SEC_MAP[e.it.st];
+        return (
+          e.it.s.toLowerCase().includes(q) ||
+          (e.it.fn || '').toLowerCase().includes(q) ||
+          (e.it.n || '').toLowerCase().includes(q) ||
+          (e.it.cn || '').toLowerCase().includes(q) ||
+          (m?.label || '').toLowerCase().includes(q)
+        );
+      });
+    }
+    list = [...list].sort((a, b) => a.it.s.localeCompare(b.it.s));
+    state.specFiltered = list;
+
+    const total = list.length;
+    const maxPage = Math.max(1, Math.ceil(total / sf.pageSize));
+    if (sf.page > maxPage) sf.page = 1;
+    const start = (sf.page - 1) * sf.pageSize;
+    const slice = list.slice(start, start + sf.pageSize);
+
+    $('#spec-count').textContent = `符合 ${total.toLocaleString()} 檔`;
+    $('#spec-page-info').textContent = total ? `第 ${sf.page} / ${maxPage} 頁（每頁 ${sf.pageSize} 筆，共 ${total.toLocaleString()} 檔）` : '無符合標的';
+    $('#spec-prev').disabled = sf.page <= 1;
+    $('#spec-next').disabled = sf.page >= maxPage;
+
+    if (!slice.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">查無符合條件的特殊證券結構標的</td></tr>';
+      return;
+    }
+    tbody.innerHTML = slice.map((e) => {
+      const it = e.it;
+      const m = SPECIAL_SEC_MAP[it.st];
+      const fullName = it.fn || it.n || it.s;
+      return `<tr data-open="${esc(it.s)}" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 cursor-pointer transition-colors">
+        <td class="py-2 px-3 font-semibold text-brand tabular-nums">${esc(it.s)}</td>
+        <td class="py-2 px-3 text-slate-700 dark:text-slate-200">
+          <div class="truncate max-w-md" title="${esc(fullName)}">${esc(fullName)}</div>
+          ${it.cn ? `<div class="text-[11px] text-slate-400 truncate max-w-md">${esc(it.cn)}</div>` : ''}
+        </td>
+        <td class="py-2 px-3"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${m.cls}">${esc(m.short)}</span></td>
+        <td class="py-2 px-3 text-slate-500 dark:text-slate-400">${esc(it.ex || '—')}</td>
+        <td class="py-2 px-3 text-right tabular-nums text-slate-700 dark:text-slate-200">${it.px ? fmtPrice(it.px) : '—'}</td>
+      </tr>`;
+    }).join('');
   }
 
   function renderRulesAndSources() {
@@ -2612,6 +2715,41 @@
     });
     $('#hot-copy')?.addEventListener('click', copyHotSymbols);
     $('#va-copy').addEventListener('click', copyVaSymbols);
+
+    // 排除分析頁：特殊證券結構歸類與檢索事件
+    $('#spec-tabs')?.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-spec-type]');
+      if (!btn) return;
+      state.specFilters.type = btn.dataset.specType;
+      state.specFilters.page = 1;
+      renderSpecialSecPanel();
+    });
+    let specSearchTimer;
+    $('#spec-search')?.addEventListener('input', (e) => {
+      clearTimeout(specSearchTimer);
+      specSearchTimer = setTimeout(() => {
+        state.specFilters.q = e.target.value;
+        state.specFilters.page = 1;
+        renderSpecialSecPanel();
+      }, 120);
+    });
+    $$('[data-spec-ex]').forEach((b) => b.addEventListener('click', () => {
+      state.specFilters.ex = b.dataset.specEx;
+      state.specFilters.page = 1;
+      renderSpecialSecPanel();
+    }));
+    $('#spec-prev')?.addEventListener('click', () => {
+      if (state.specFilters.page > 1) { state.specFilters.page--; renderSpecialSecPanel(); }
+    });
+    $('#spec-next')?.addEventListener('click', () => {
+      state.specFilters.page++;
+      renderSpecialSecPanel();
+    });
+    $('#spec-copy')?.addEventListener('click', () => {
+      const syms = state.specFiltered.map((e) => e.it.s).join('\n');
+      if (!syms) return toast('沒有可複製的代碼');
+      navigator.clipboard?.writeText(syms).then(() => toast(`已複製 ${state.specFiltered.length} 檔特殊結構代碼`));
+    });
 
     let hotSearchTimer;
     $('#hot-search')?.addEventListener('input', (e) => {

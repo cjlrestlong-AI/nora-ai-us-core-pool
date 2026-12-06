@@ -497,7 +497,7 @@
     <section id="view-excl" class="hidden space-y-5">
       <div class="card p-5">
         <h2 class="text-lg font-bold">標的為什麼被剔除？</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">「命中」＝觸發該條規則的檔數（一檔可同時觸發多條）；「只差這條」＝其他條件都過，只因這一條被擋下——放寬它最能擴大交易池。</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">「命中」＝觸發該條規則的檔數（一檔可同時觸發多條）；「只差這條」＝其餘條件全部通過、唯獨因這一條被擋下。「只差這條代表」僅列出真的只差該條規則的標的，若該條無單獨卡關標的則明確標示「無」並另附命中例。</p>
       </div>
       <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <div class="card p-5 space-y-4">
@@ -515,6 +515,55 @@
         <h3 class="font-semibold">只差一條就能入池的熱門股</h3>
         <p class="text-xs text-slate-500 mt-1 mb-3">30 日均成交額排名前列、但被單一規則擋下的股票。點擊可查看原因。</p>
         <div id="near-miss" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- 第一層特殊證券結構歸類檢索（不另開新頁，整合於排除分析頁） -->
+      <div id="special-sec-card" class="card p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 class="font-semibold">第一層硬性剔除：特殊證券結構歸類檢索</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">集中歸類權證、特別股、Unit 單位股、交易所債券／票據與 Rights 供股權，點擊代碼可直接查看詳情。</p>
+          </div>
+          <button id="spec-copy" type="button" class="btn-ghost text-xs px-3 py-1.5 shrink-0">複製代碼</button>
+        </div>
+
+        <div id="spec-tabs" class="flex flex-wrap gap-1.5"></div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative flex-1 min-w-[200px]">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="spec-search" type="search" placeholder="搜尋特殊結構代碼或證券名稱（如 BAC-PL、RKLBW、Warrant…）" class="w-full pl-9 pr-3 py-1.5 rounded-full text-xs bg-[#f8f9fb] dark:bg-[#181a22] border border-[#e5e7eb] dark:border-[#242731] focus:outline-none focus:border-[#121317] dark:focus:border-white transition-colors" />
+          </div>
+          <div id="spec-ex-seg" class="seg text-xs">
+            <button type="button" data-spec-ex="all" class="active">全部交易所</button>
+            <button type="button" data-spec-ex="NYSE">NYSE</button>
+            <button type="button" data-spec-ex="NASDAQ">NASDAQ</button>
+          </div>
+          <span id="spec-count" class="text-xs text-slate-500 dark:text-slate-400 tabular-nums"></span>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200/80 dark:border-slate-800 rounded-xl">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-50/80 dark:bg-slate-900/60 text-slate-500 border-b border-slate-200/80 dark:border-slate-800">
+              <tr>
+                <th class="py-2 px-3 text-left font-medium w-28">代碼</th>
+                <th class="py-2 px-3 text-left font-medium">證券全名</th>
+                <th class="py-2 px-3 text-left font-medium w-32">歸類</th>
+                <th class="py-2 px-3 text-left font-medium w-24">交易所</th>
+                <th class="py-2 px-3 text-right font-medium w-24">最新價</th>
+              </tr>
+            </thead>
+            <tbody id="spec-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
+          </table>
+        </div>
+
+        <div id="spec-pager" class="flex items-center justify-between text-xs text-slate-500">
+          <span id="spec-page-info"></span>
+          <div class="flex items-center gap-1.5">
+            <button id="spec-prev" type="button" class="btn-ghost text-xs px-3 py-1">上一頁</button>
+            <button id="spec-next" type="button" class="btn-ghost text-xs px-3 py-1">下一頁</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -633,7 +682,7 @@
   </main>
 
   <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500">
-    Nora-AI 美股核心交易池篩選器 · 數據僅供參考，不構成投資建議 · <button id="btn-changelog" type="button" class="text-slate-400 hover:text-[#121317] dark:hover:text-white underline decoration-slate-300 dark:decoration-slate-700 underline-offset-4 transition-colors"><span id="footer-ver">v2.3</span> 更新日誌</button>
+    Nora-AI 美股核心交易池篩選器 · 數據僅供參考，不構成投資建議 · <button id="btn-changelog" type="button" class="text-slate-400 hover:text-[#121317] dark:hover:text-white underline decoration-slate-300 dark:decoration-slate-700 underline-offset-4 transition-colors"><span id="footer-ver">v2.3.1</span> 更新日誌</button>
   </footer>
 
   <!-- ============ Params Sheet ============ -->
@@ -782,7 +831,7 @@
           <img src="assets/img/logo-mark-black-32.png?v=20261206g" alt="" class="w-4 h-4 object-contain dark:hidden" />
           <img src="assets/img/logo-mark-32.png?v=20261206g" alt="" class="w-4 h-4 object-contain hidden dark:block" />
           <h3 class="text-sm font-semibold tracking-tight">版本說明與演進時間軸</h3>
-          <span id="changelog-cur" class="px-2 py-0.5 rounded-full bg-[#f4f5f7] dark:bg-[#1a1d26] text-[11px] font-medium text-[#5f6368] dark:text-slate-300">v2.3</span>
+          <span id="changelog-cur" class="px-2 py-0.5 rounded-full bg-[#f4f5f7] dark:bg-[#1a1d26] text-[11px] font-medium text-[#5f6368] dark:text-slate-300">v2.3.1</span>
         </div>
         <button id="btn-close-changelog" type="button" class="btn-icon" aria-label="關閉"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
@@ -809,6 +858,6 @@
     </div>
   </div>
 
-  <script src="assets/app.js?v=20261206h"></script>
+  <script src="assets/app.js?v=20261206i"></script>
 </body>
 </html>

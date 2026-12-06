@@ -247,7 +247,7 @@
             <h2 class="text-lg font-semibold tracking-tight">熱門股票區</h2>
             <span class="tag tag-hot">高關注 · 高流動性</span>
           </div>
-          <p class="text-sm text-[#5f6368] dark:text-slate-400">集中呈現年輕人熱門關注清單與 30 日均成交額達高成交門檻（目前 <button type="button" data-jump-param="hotDvM" class="param-link param-link-hot" title="點擊跳轉調整高成交熱門門檻">≥ <span data-dyn-param="hotDvM">$1億</span>／日</button>）的市場焦點個股與 ETF，方便快速掌握主流資金動向與入池判定。</p>
+          <p class="text-sm text-[#5f6368] dark:text-slate-400">每日自動彙整 Yahoo Finance 熱搜、Stocktwits／Reddit 散戶熱議與 30 日均成交額達門檻（目前 <button type="button" data-jump-param="hotDvM" class="param-link param-link-hot" title="點擊跳轉調整高成交熱門門檻">≥ <span data-dyn-param="hotDvM">$1億</span>／日</button>）的市場焦點個股與 ETF。</p>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
           <div class="metric text-center min-w-[74px]"><div class="k">全部熱門</div><div id="hot-cnt-all" class="v text-lg">–</div></div>
@@ -629,7 +629,7 @@
           <div class="rounded-2xl p-4 bg-orange-50 dark:bg-orange-950/30 border border-orange-100 dark:border-orange-900/50">
             <div class="text-sm font-bold text-orange-700 dark:text-orange-300">③ 熱門股（不錯殺）</div>
             <ul class="mt-2 text-sm space-y-1.5 text-slate-700 dark:text-slate-300 list-disc pl-5">
-              <li>30 日均成交額 <button type="button" data-jump-param="hotDvM" class="param-link param-link-hot" title="點擊調整高成交熱門門檻">≥ <span data-dyn-param="hotDvM">$1億</span>／日</button>，或在熱門清單內（目前 <button type="button" data-jump-param="hotRescue" class="param-link param-link-hot" title="點擊切換熱門股保護開關"><span data-dyn-param="hotRescue">已開啟</span></button>）</li>
+              <li>30 日均成交額 <button type="button" data-jump-param="hotDvM" class="param-link param-link-hot" title="點擊調整高成交熱門門檻">≥ <span data-dyn-param="hotDvM">$1億</span>／日</button>，或登上 Yahoo／Stocktwits／Reddit 每日熱度榜（目前 <button type="button" data-jump-param="hotRescue" class="param-link param-link-hot" title="點擊切換熱門股保護開關"><span data-dyn-param="hotRescue">已開啟</span></button>）</li>
               <li>只差「市值／股價／上市月數／均量」時 → 降為待覆核，不剔除</li>
               <li>新 IPO、高波動成長股不會被誤殺</li>
               <li>不豁免 ① 的任何硬性規則</li>
@@ -750,7 +750,7 @@
   </main>
 
   <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500">
-    Nora-AI 美股核心交易池篩選器 · 數據僅供參考，不構成投資建議 · <button id="btn-changelog" type="button" class="text-slate-400 hover:text-[#121317] dark:hover:text-white underline decoration-slate-300 dark:decoration-slate-700 underline-offset-4 transition-colors"><span id="footer-ver">v2.3.3</span> 更新日誌</button>
+    Nora-AI 美股核心交易池篩選器 · 數據僅供參考，不構成投資建議 · <button id="btn-changelog" type="button" class="text-slate-400 hover:text-[#121317] dark:hover:text-white underline decoration-slate-300 dark:decoration-slate-700 underline-offset-4 transition-colors"><span id="footer-ver">v2.4</span> 更新日誌</button>
   </footer>
 
   <!-- ============ Params Sheet ============ -->
@@ -945,7 +945,7 @@
           <img src="assets/img/logo-mark-black-32.png?v=20261206g" alt="" class="w-4 h-4 object-contain dark:hidden" />
           <img src="assets/img/logo-mark-32.png?v=20261206g" alt="" class="w-4 h-4 object-contain hidden dark:block" />
           <h3 class="text-sm font-semibold tracking-tight">版本說明與演進時間軸</h3>
-          <span id="changelog-cur" class="px-2 py-0.5 rounded-full bg-[#f4f5f7] dark:bg-[#1a1d26] text-[11px] font-medium text-[#5f6368] dark:text-slate-300">v2.3.3</span>
+          <span id="changelog-cur" class="px-2 py-0.5 rounded-full bg-[#f4f5f7] dark:bg-[#1a1d26] text-[11px] font-medium text-[#5f6368] dark:text-slate-300">v2.4</span>
         </div>
         <button id="btn-close-changelog" type="button" class="btn-icon" aria-label="關閉"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
@@ -972,6 +972,6 @@
     </div>
   </div>
 
-  <script src="assets/app.js?v=20261206s"></script>
+  <script src="assets/app.js?v=20261206t"></script>
 </body>
 </html>

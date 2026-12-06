@@ -762,11 +762,97 @@ def run_parallel(label: str, fn, keys: list, workers: int = 6, budget_sec: float
 
 
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# 6. 即時動態熱門熱度榜（Yahoo Finance 熱搜 + Stocktwits + ApeWisdom Reddit）
+# ---------------------------------------------------------------------------
+REDDIT_NOISE_WORDS = {
+    "A", "I", "IT", "ON", "OR", "SO", "BE", "GO", "DO", "AT", "IN", "TO", "UP", "BY", "OF",
+    "AS", "IS", "AN", "AM", "HE", "ME", "MY", "NO", "WE", "US", "ALL", "ARE", "CAN", "FOR",
+    "HAS", "NEW", "NOW", "ONE", "OUT", "SEE", "THE", "YOU", "DD", "PM", "CEO", "IPO", "ETF",
+}
+
+
+def fetch_live_trending(valid_syms: set[str]) -> dict[str, list[str]]:
+    """每日動態抓取 3 大公開散戶熱度榜，只保留存在於主板名冊的股票／ETF。"""
+    trending: dict[str, list[str]] = {}
+
+    def add_hit(raw_sym: str, label: str) -> None:
+        if not raw_sym or raw_sym.endswith(("-USD", ".X")):
+            return
+        s = canon(raw_sym.replace("-", "."))
+        if s not in valid_syms:
+            s = canon(raw_sym)
+        if s not in valid_syms:
+            return
+        trending.setdefault(s, [])
+        if label not in trending[s]:
+            trending[s].append(label)
+
+    # 1. Yahoo Finance Trending US (Top 30)
+    yh_cnt = 0
+    raw = http_get("https://query1.finance.yahoo.com/v1/finance/trending/US?count=30", timeout=15, retries=2)
+    if raw:
+        try:
+            quotes = (((json.loads(raw.decode("utf-8", "replace")).get("finance") or {}).get("result") or [{}])[0]).get("quotes") or []
+            for q in quotes:
+                sym = q.get("symbol") or ""
+                before = len(trending)
+                add_hit(sym, "Yahoo 熱搜")
+                if len(trending) > before or canon(sym.replace("-", ".")) in trending:
+                    yh_cnt += 1
+        except Exception:
+            pass
+
+    # 2. Stocktwits Trending Symbols (Top 30)
+    st_cnt = 0
+    raw = http_get("https://api.stocktwits.com/api/2/trending/symbols.json", timeout=15, retries=2)
+    if raw:
+        try:
+            for item in json.loads(raw.decode("utf-8", "replace")).get("symbols") or []:
+                sym = item.get("symbol") or ""
+                if sym.endswith(".X"):
+                    continue
+                add_hit(sym, "Stocktwits 熱議")
+                if canon(sym) in trending:
+                    st_cnt += 1
+        except Exception:
+            pass
+
+    # 3. ApeWisdom Reddit (r/wallstreetbets, r/stocks, r/investing Top 100)
+    rd_cnt = 0
+    raw = http_get("https://apewisdom.io/api/v1.0/filter/all-stocks/page/1", timeout=15, retries=2)
+    if raw:
+        try:
+            for item in json.loads(raw.decode("utf-8", "replace")).get("results") or []:
+                sym = (item.get("ticker") or "").upper()
+                rank = item.get("rank")
+                if not sym or sym in REDDIT_NOISE_WORDS:
+                    continue
+                lbl = f"Reddit 熱議 #{rank}" if rank else "Reddit 熱議"
+                add_hit(sym, lbl)
+                if canon(sym) in trending:
+                    rd_cnt += 1
+        except Exception:
+            pass
+
+    # 快取備援：若三個來源全數短暫失效，沿用前一次成功快照
+    cache_path = os.path.join(CACHE_DIR, "trending_live.json")
+    if trending:
+        save_json(cache_path, {"asOf": TODAY.isoformat(), "trending": trending}, compact=True)
+        log(f"動態熱度榜：Yahoo {yh_cnt}、Stocktwits {st_cnt}、Reddit {rd_cnt} → 去重共 {len(trending)} 檔")
+    else:
+        prev = load_json(cache_path, {})
+        trending = prev.get("trending") or {}
+        log(f"⚠️ 動態熱度榜抓取失敗，沿用快取（{prev.get('asOf', '?')}，共 {len(trending)} 檔）")
+    return trending
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 def main() -> int:
     hot = load_json(HOT_LIST_PATH, {"stocks": [], "etfs": []})
-    hot_set = {canon(s) for s in hot.get("stocks", []) + hot.get("etfs", [])}
+    static_hot_set = {canon(s) for s in hot.get("stocks", []) + hot.get("etfs", [])}
 
     directory = fetch_symbol_directory()
     stocks_scr, etfs_scr = fetch_screener()
@@ -816,11 +902,18 @@ def main() -> int:
         if d.get("etf") and not d.get("test") and sym not in universe:
             universe[sym] = {"s": sym, "n": d.get("name") or sym, "fn": d.get("name") or "", "t": "etf",
                              "st": "etf", "ex": d.get("exchange") or ""}
+
+    # ---- 動態熱門熱度榜（Yahoo 熱搜 + Stocktwits + Reddit）----
+    live_trending = fetch_live_trending(set(universe.keys()))
+    hot_set = static_hot_set | set(live_trending.keys())
+
     for sym, it in universe.items():
         if sym in sec_map:
             it["cik"] = sec_map[sym]["cik"]
         if sym in hot_set:
             it["hotList"] = True
+        if sym in live_trending:
+            it["hotSrc"] = live_trending[sym]
         if it.get("n"):
             it["n"] = it["n"].strip()
     log(f"合併後名冊：{len(universe)} 檔")
@@ -1083,6 +1176,9 @@ def main() -> int:
             {"name": "StockAnalysis 個股／ETF 頁面", "use": "個股精準 IPO 日、最近一次拆股；單檔 ETF 成立日與 AUM 補缺", "url": "https://stockanalysis.com/"},
             {"name": "StockAnalysis ETF Screener API", "use": "批次抓取全量 ETF 資產規模 (AUM)、分類、資產類別與成立日", "url": "https://stockanalysis.com/etf/screener/"},
             {"name": "Nasdaq ETF Summary API（備援）", "use": "針對 StockAnalysis 未收錄或缺失 AUM 的 ETF／ETV，補抓官方 TotalAssets 資產規模", "url": "https://www.nasdaq.com/market-activity/funds-and-etfs"},
+            {"name": "Yahoo Finance Trending US", "use": "每日動態抓取美股即時熱搜榜 Top 30（高關注熱門標的）", "url": "https://finance.yahoo.com/markets/stocks/trending/"},
+            {"name": "Stocktwits Trending", "use": "每日動態抓取美股散戶社群即時熱議榜 Top 30", "url": "https://stocktwits.com/rankings/trending"},
+            {"name": "ApeWisdom (Reddit 熱議榜)", "use": "每日動態抓取 Reddit（r/wallstreetbets、r/stocks、r/investing）討論度 Top 100 美股與 ETF", "url": "https://apewisdom.io/"},
         ],
     }
     save_json(os.path.join(DATA_DIR, "universe.json"), {"meta": meta, "items": items})

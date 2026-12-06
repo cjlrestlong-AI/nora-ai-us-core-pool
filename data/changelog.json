@@ -1,6 +1,16 @@
 {
-  "current": "v2.3.3",
+  "current": "v2.4",
   "releases": [
+    {
+      "version": "v2.4",
+      "date": "2026-12-06",
+      "title": "接入三大動態熱度榜（Yahoo 熱搜／Stocktwits／Reddit）",
+      "items": [
+        "每日排程正式接入三大公開動態熱度來源：Yahoo Finance Trending US（即時熱搜 Top 30）、Stocktwits Trending（美股散戶社群熱議 Top 30）與 ApeWisdom（Reddit 討論熱度 Top 100），本次即時抓取並去重收錄 119 檔主板標的（含 78 檔動態新增熱議股）",
+        "熱門股票區與個股詳情頁同步顯示真實熱度來源徽章（如「Yahoo 熱搜」、「Stocktwits 熱議」、「Reddit 熱議 #1」），並正式列示於「數據來源」頁",
+        "自動過濾加密幣代號（-USD／.X）與 Reddit 常見英文干擾字，並設每日快取備援確保排程穩定"
+      ]
+    },
     {
       "version": "v2.3.3",
       "date": "2026-12-06",

@@ -541,9 +541,12 @@
       if (p.hotRescue && isHot && allSoftRescuable && (dvM == null || dvM >= 5)) {
         decision = 'review';
         rescued = true;
+        const hotOrigin = it.hotSrc?.length
+          ? it.hotSrc.join('、')
+          : (it.hotList ? '焦點觀察名單' : `30 日均額 ${fmtDv(it.dv)} ≥ ${fmtDvM(p.hotDvM)}`);
         rules.push({
           id: 'hotRescue', name: '熱門股', status: 'hot',
-          detail: `${it.hotList ? '熱門焦點名單' : `30 日均額 ${fmtDv(it.dv)} ≥ ${fmtDvM(p.hotDvM)}`}，軟門檻（${softFails.map((x) => x.label).join('、')}）降為待覆核，不錯殺`
+          detail: `${hotOrigin}，軟門檻（${softFails.map((x) => x.label).join('、')}）降為待覆核，不錯殺`
         });
       } else {
         decision = 'reject';
@@ -985,9 +988,11 @@
       const qLive = state.liveQuotes[it.s];
       const px = qLive ? qLive.px : it.px;
       const chg = qLive ? qLive.chg : it.chg;
+      const hotTip = it.hotSrc?.length ? `熱度來源：${it.hotSrc.join(' · ')}` : (it.hotList ? '焦點觀察名單' : '30 日均額達高成交熱門線');
       const inlineTags = [
         overrideTagHtml(e),
-        `<span class="tag tag-hot">${HOT_ICO}熱門</span>`,
+        `<span class="tag tag-hot" title="${esc(hotTip)}">${HOT_ICO}熱門</span>`,
+        ...(it.hotSrc?.length ? [`<span class="tag tag-muted">${esc(it.hotSrc[0])}</span>`] : []),
         it.t === 'etf' ? '<span class="tag tag-etf">ETF</span>' : (it.st === 'adr' ? '<span class="tag tag-adr">ADR</span>' : '<span class="tag tag-muted">個股</span>'),
         e.isCn ? '<span class="tag tag-cn">中概股</span>' : '',
         e.isVa ? `<span class="tag tag-va">${VA_ICO}虛擬資產</span>` : '',
@@ -1341,7 +1346,8 @@
       badgeHtml(e.decision),
       overrideTagHtml(e),
       it.t === 'etf' ? '<span class="tag tag-etf">ETF</span>' : (it.st === 'adr' ? '<span class="tag tag-adr">ADR</span>' : '<span class="tag tag-muted">個股</span>'),
-      e.isHot ? `<span class="tag tag-hot">${HOT_ICO}熱門</span>` : '',
+      e.isHot ? `<span class="tag tag-hot" title="${esc(it.hotSrc?.length ? `熱度來源：${it.hotSrc.join(' · ')}` : '熱門標的')}">${HOT_ICO}熱門</span>` : '',
+      ...(it.hotSrc?.length ? it.hotSrc.map((src) => `<span class="tag tag-muted">${esc(src)}</span>`) : []),
       e.isCn ? '<span class="tag tag-cn">中概股</span>' : '',
       e.isVa ? `<span class="tag tag-va">${VA_ICO}虛擬資產</span>` : '',
       e.held ? '<span class="tag tag-mine">★ 我的收藏</span>' : '',

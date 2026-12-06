@@ -2004,13 +2004,13 @@
     build('stock', '#chart-excl-stock', '#excl-stock-table', '#excl-stock-total');
     build('etf', '#chart-excl-etf', '#excl-etf-table', '#excl-etf-total');
 
-    // 只差一條就能入池的高成交股
+    // 只差一條就能入池的高成交標的（若具熱門資格則同步標示火焰圖標）
     const near = active
       .filter((e) => e.decision === 'reject' && e.allFails.length === 1 && !e.hardFails.length && (e.it.dv || 0) >= 5e6)
       .sort((a, b) => (b.it.dv || 0) - (a.it.dv || 0))
       .slice(0, 20);
     $('#near-miss').innerHTML = near.length
-      ? near.map((e) => `<button data-open="${esc(e.it.s)}" class="chip hover:border-brand"><strong>${esc(e.it.s)}</strong> · ${esc(e.allFails[0].label)} · ${fmtDv(e.it.dv)}</button>`).join('')
+      ? near.map((e) => `<button data-open="${esc(e.it.s)}" class="chip hover:border-brand">${e.isHot ? `${HOT_ICO} ` : ''}<strong>${esc(e.it.s)}</strong> · ${esc(e.allFails[0].label)} · ${fmtDv(e.it.dv)}</button>`).join('')
       : '<span class="text-xs text-slate-400">目前沒有符合的標的</span>';
 
     renderSpecialSecPanel();

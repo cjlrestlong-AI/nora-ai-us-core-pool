@@ -542,8 +542,8 @@
         decision = 'review';
         rescued = true;
         rules.push({
-          id: 'hotRescue', name: '熱門豁免', status: 'hot',
-          detail: `${it.hotList ? '年輕人熱門清單' : `30 日均額 ${fmtDv(it.dv)} ≥ ${fmtDvM(p.hotDvM)}`}，軟門檻（${softFails.map((x) => x.label).join('、')}）降為待覆核，不錯殺`
+          id: 'hotRescue', name: '熱門股', status: 'hot',
+          detail: `${it.hotList ? '熱門焦點名單' : `30 日均額 ${fmtDv(it.dv)} ≥ ${fmtDvM(p.hotDvM)}`}，軟門檻（${softFails.map((x) => x.label).join('、')}）降為待覆核，不錯殺`
         });
       } else {
         decision = 'reject';
@@ -555,7 +555,7 @@
     // 摘要原因（單行顯示用）
     let summary = '';
     if (decision === 'exit') summary = `收藏准出：${exitReasons[0]}`;
-    else if (rescued) summary = `熱門豁免（${softFails.map((x) => x.label).join('、')}）`;
+    else if (rescued) summary = `熱門股（${softFails.map((x) => x.label).join('、')}）`;
     else if (decision === 'reject') summary = (hardFails[0] || softFails[0] || warns[0])?.label || '未達標';
     else if (decision === 'review') summary = warns[0]?.label || '待覆核';
 
@@ -754,10 +754,11 @@
     $('#kpi-admit').textContent = admit.length.toLocaleString();
     $('#kpi-admit-sub').textContent = `股票 ${admitStocks.length.toLocaleString()}（含中概股 ${admitCn}）／ ETF ${admit.filter((e) => e.it.t === 'etf').length.toLocaleString()}`;
     $('#kpi-review').textContent = review.length.toLocaleString();
-    const otherReviewCnt = review.length - rescuedCnt;
-    $('#kpi-review-sub').textContent = rescuedCnt
-      ? `臨界／待補 ${otherReviewCnt} · 熱門豁免 ${rescuedCnt}`
-      : `臨界／待補 ${otherReviewCnt} · 含中概股 ${reviewCn}`;
+    const reviewHotCnt = review.filter((e) => e.isHot).length;
+    const otherReviewCnt = review.length - reviewHotCnt;
+    $('#kpi-review-sub').textContent = reviewHotCnt
+      ? `熱門股 ${reviewHotCnt} · 其他待覆核 ${otherReviewCnt}`
+      : `其他待覆核 ${otherReviewCnt} · 含中概股 ${reviewCn}`;
     $('#kpi-hot').textContent = hotIn.length.toLocaleString();
     $('#kpi-hot-sub').textContent = `共 ${active.filter((e) => e.isHot).length} 檔熱門保留（含中概股 ${hotCn}）`;
     $('#kpi-reject').textContent = reject.length.toLocaleString();
@@ -1375,7 +1376,7 @@
     } else {
       const verdictMap = {
         admit: ['bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200', '全部門檻通過，可直接納入核心交易池。'],
-        review: ['bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200', e.rescued ? `觸發熱門豁免：${e.summary}。無硬性風險，建議人工確認後決定是否放行。` : `待覆核原因：${e.warns.map((w) => w.label).join('、') || '請檢視下方規則'}。`],
+        review: ['bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200', e.rescued ? `熱門股待覆核：${e.summary}。無硬性風險，建議人工確認後決定是否放行。` : `待覆核原因：${e.warns.map((w) => w.label).join('、') || '請檢視下方規則'}。`],
         reject: ['bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200', `未通過原因：${e.allFails.map((x) => `${x.label}（${x.detail}）`).join('；')}`],
         exit: ['bg-red-600 text-white', `你已收藏此標的，目前已觸發准出（${e.exitReasons.join('、')}）—— 建議只賣不買（no buy、可賣出）。`],
       };
@@ -1656,8 +1657,8 @@
       { k: 'etfAumB', label: 'ETF 資產規模 (AUM)', unit: '億美元', min: 0, max: 500, step: 1 },
       { k: 'etfDvM', label: 'ETF 30 日均成交額', unit: '百萬美元', min: 0, max: 200, step: 5 },
     ]},
-    { group: '③ 熱門豁免與共用規則', items: [
-      { k: 'hotRescue', label: '啟用熱門豁免（不錯殺熱門股）', type: 'bool', hint: '熱門股只差市值／股價／上市月數時，降為待覆核而非剔除。' },
+    { group: '③ 熱門股與共用規則', items: [
+      { k: 'hotRescue', label: '啟用熱門股保護（不錯殺熱門股）', type: 'bool', hint: '熱門股只差市值／股價／上市月數時，降為待覆核而非剔除。' },
       { k: 'hotDvM', label: '高成交自動視為熱門', unit: '百萬美元/日', min: 20, max: 1000, step: 10 },
       { k: 'minMonths', label: '上市滿月數', unit: '個月', min: 0, max: 36, step: 1 },
       { k: 'warnBandPct', label: '低於門檻緩衝預警帶（僅少於門檻此比例內進待覆核）', unit: '%', min: 0, max: 20, step: 1 },
@@ -1802,7 +1803,7 @@
       { at: 0,  end: 18, title: '同步全市場標的快照與主板名冊…', label: `同步全市場 ${totalItems.toLocaleString()} 檔標的與交易所名冊` },
       { at: 18, end: 46, title: '執行第一層 9 項硬性風控排雷…', label: '執行 9 項硬性排雷（SPAC / PTP / 反向拆股 / SEC 8-K / 虛擬資產）' },
       { at: 46, end: 74, title: '核對 30 日真實日線與量化門檻…', label: '核對市值／AUM、30 日均成交額、均量與上市滿月數' },
-      { at: 74, end: 92, title: '套用緩衝預警帶與熱門豁免規則…', label: `套用 ${nextParams.warnBandPct}% 緩衝預警帶與熱門股不錯殺豁免` },
+      { at: 74, end: 92, title: '套用緩衝預警帶與熱門股規則…', label: `套用 ${nextParams.warnBandPct}% 緩衝預警帶與熱門股保護` },
       { at: 92, end: 100, title: '多類別股去重並生成結算報告…', label: '執行同公司多類別股去重並彙整最新核心交易池' },
     ];
 
@@ -2176,7 +2177,7 @@
       ['收盤價', `≥ $${g.minPrice}`, `≥ $${c.minPrice}`, pLink('minPrice', cur.minPrice > 0 ? `≥ $${cur.minPrice}` : '不限制')],
       ['上市滿月數', `≥ ${g.minMonths} 個月`, `≥ ${c.minMonths} 個月`, pLink('minMonths', cur.minMonths > 0 ? `≥ ${cur.minMonths} 個月` : '不限制')],
       ['ETF 資產規模 / 均額', `≥ $${g.etfAumB}億 / ≥ ${fmtDvM(g.etfDvM)}`, `≥ $${c.etfAumB}億 / ≥ ${fmtDvM(c.etfDvM)}`, `${pLink('etfAumB', cur.etfAumB > 0 ? `≥ $${cur.etfAumB}億` : '不限制')} / ${pLink('etfDvM', cur.etfDvM > 0 ? `≥ ${fmtDvM(cur.etfDvM)}` : '不限制')}`],
-      ['高成交熱門豁免線', `≥ ${fmtDvM(g.hotDvM)} / 日`, `≥ ${fmtDvM(c.hotDvM)} / 日`, pLink('hotDvM', `≥ ${fmtDvM(cur.hotDvM)} / 日`, 'param-link-hot')],
+      ['高成交熱門線', `≥ ${fmtDvM(g.hotDvM)} / 日`, `≥ ${fmtDvM(c.hotDvM)} / 日`, pLink('hotDvM', `≥ ${fmtDvM(cur.hotDvM)} / 日`, 'param-link-hot')],
       ['低於門檻緩衝預警帶', `${g.warnBandPct}%`, `${c.warnBandPct}%`, pLink('warnBandPct', `${cur.warnBandPct}%`, 'param-link-amber')],
       ['高收益債 ETF', '允許', '排除', pLink('allowHyEtf', cur.allowHyEtf ? '允許' : '排除')],
     ];

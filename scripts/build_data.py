@@ -318,7 +318,7 @@ def classify_security(sym: str, name: str, is_etf: bool) -> str:
         return "etf"
     if "^" in sym or RE_PREF.search(name):
         return "preferred"
-    if RE_WARRANT.search(name):
+    if sym.endswith((".WS", ".WT")) or RE_WARRANT.search(name):
         return "warrant"
     if RE_RIGHT.search(name) and not re.search(r"COPYRIGHT|HUMAN RIGHTS", name, re.I):
         return "right"
@@ -376,7 +376,7 @@ def fetch_bars_yahoo(sym: str):
         return []
 
 
-def fetch_bars(sym: str, asset: str, days_back: int = 70):
+def fetch_bars(sym: str, asset: str, days_back: int = 70, ref_px: float | None = None):
     frm = (TODAY - dt.timedelta(days=days_back)).isoformat()
     url = (f"https://api.nasdaq.com/api/quote/{nasdaq_api_sym(sym)}/historical?assetclass={asset}"
            f"&fromdate={frm}&todate={TODAY.isoformat()}&limit=100")
@@ -394,11 +394,24 @@ def fetch_bars(sym: str, asset: str, days_back: int = 70):
         bars.append([d, o or c, h or c, l or c, c, int(v or 0)])
     bars.sort(key=lambda b: b[0])
     bars = bars[-30:]
-    # 若 Nasdaq 誤回傳同名指數（全期間成交量為 0，如 DJIA / VFLO / VTEC），自動切換 Yahoo Finance 補抓真實日線
-    if bars and all(b[5] == 0 for b in bars):
+
+    # 三重異常自動偵測（個股與 ETF 一體適用）：
+    # 1) Nasdaq 空回傳（如 LEN.B / UHAL.B / MKC.V 等帶點雙重股權與新掛牌 ETF）
+    # 2) 全期間成交量為 0（如 DJIA / VFLO / VTEC 等指數代碼撞名）
+    # 3) 收盤價與 Screener 基準價偏離超過 4 倍（防範帶成交量的同名錯誤標的）
+    is_empty = not bars
+    is_zero_vol = bool(bars) and all(b[5] == 0 for b in bars)
+    is_px_mismatch = bool(bars and ref_px and ref_px > 0 and (bars[-1][4] / ref_px > 4.0 or bars[-1][4] / ref_px < 0.25))
+    if is_empty or is_zero_vol or is_px_mismatch:
         ybars = fetch_bars_yahoo(sym)
         if ybars and any(b[5] > 0 for b in ybars):
-            return ybars
+            if not is_px_mismatch or not ref_px:
+                return ybars
+            # 價格偏離時，確認 Yahoo 價格確實更貼近 Screener 基準價才替換
+            nq_err = abs(bars[-1][4] / ref_px - 1.0)
+            yh_err = abs(ybars[-1][4] / ref_px - 1.0)
+            if yh_err < nq_err:
+                return ybars
     return bars
 
 
@@ -918,26 +931,33 @@ def main() -> int:
     for k in all_bar_keys:
         sym = k[0]
         cached = bars_cache.get(sym)
+        ref_px = universe[sym].get("px")
         has_real_vol = bool(cached) and any(b[5] > 0 for b in cached)
-        if cached and has_real_vol and cached[-1][0] >= latest_td:
+        px_mismatch = bool(cached and ref_px and ref_px > 0 and (cached[-1][4] / ref_px > 4.0 or cached[-1][4] / ref_px < 0.25))
+        if cached and has_real_vol and not px_mismatch and cached[-1][0] >= latest_td:
             skipped_fresh += 1
             continue
         if not cached and miss_cache.get(sym, "") >= miss_cutoff:
             continue
-        days_back = 20 if (cached and has_real_vol and len(cached) >= 25 and cached[-1][0] >= recent_cutoff) else 70
+        days_back = 20 if (cached and has_real_vol and not px_mismatch and len(cached) >= 25 and cached[-1][0] >= recent_cutoff) else 70
         bar_queue.append((sym, k[1], days_back))
     bar_queue.sort(key=bar_prio)
     log(f"30 日行情待抓取：{len(bar_queue)} 檔（已最新跳過 {skipped_fresh} 檔）")
 
-    bars_res = run_parallel("Nasdaq 30 日行情", lambda k: fetch_bars(k[0], k[1], k[2]), bar_queue, workers=16,
+    bars_res = run_parallel("Nasdaq 30 日行情", lambda k: fetch_bars(k[0], k[1], k[2], universe[k[0]].get("px")), bar_queue, workers=16,
                             budget_sec=time_left() * 0.72)
     updated_bars = 0
     for k, fresh in bars_res.items():
         sym = k[0]
         if fresh:
             prev = bars_cache.get(sym)
-            if prev and all(b[5] == 0 for b in prev):
-                prev = None  # 丟棄舊版指數撞名 0 成交量假資料
+            ref_px = universe[sym].get("px")
+            prev_bad = bool(prev) and (
+                all(b[5] == 0 for b in prev) or
+                bool(ref_px and ref_px > 0 and (prev[-1][4] / ref_px > 4.0 or prev[-1][4] / ref_px < 0.25))
+            )
+            if prev_bad:
+                prev = None  # 丟棄舊版指數撞名或價格嚴重偏離的異常快取
             bars_cache[sym] = merge_bars(prev, fresh)
             miss_cache.pop(sym, None)
             updated_bars += 1

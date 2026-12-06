@@ -6,7 +6,8 @@
       "date": "2026-12-06",
       "title": "修復指數撞名 ETF（DJIA／VFLO／VTEC 等）0 成交額問題",
       "items": [
-        "修復：Nasdaq 官方歷史行情 API 在 ETF 與指數代碼撞名時（如 DJIA、VFLO、VTEC、VTEI、VTES、VTEL、GFLW、CHIP、ARMY、HALX 共 10 檔）誤回傳 0 成交量指數點位的上游異常；新增 Yahoo Finance 真實 ETF 日線自動備援並已完成 10 檔全數即時修復",
+        "修復：Nasdaq 官方歷史行情 API 在 ETF 與指數代碼撞名時（如 DJIA、VFLO、VTEC、VTEI、VTES、VTEL、GFLW、CHIP、ARMY、HALX 共 10 檔）誤回傳 0 成交量指數點位的上游異常；新增 Yahoo Finance 真實日線自動備援並已完成全數修復",
+        "全面稽核全庫 13,204 檔個股與 ETF，於建置管線加入「空回傳／全期間 0 成交量／價格偏離基準逾 4 倍」三重異常防護（個股與 ETF 一體適用），順帶補齊 LEN.B、UHAL.B、GEF.B、MKC.V、MOG.B 等 26 檔帶點雙重股權個股與 ETF，30 日真實日線覆蓋達 11,748 / 11,748 檔（普通股／ADR 與上市 ETF 100.00% 全覆蓋）",
         "修復：交易月曆同步補齊上交所官方「休市安排」（sse.com.cn）與深交所官方「交易日曆」（szse.cn）雙連結（皆實測 HTTP 200），並依《國務院辦公廳關於 2027 年部分節假日安排的通知》完整納入 2027 年 A 股全年 18 個平日休市日"
       ]
     },

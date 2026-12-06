@@ -745,24 +745,20 @@
     const hotIn = active.filter((e) => e.isHot && (e.decision === 'admit' || e.decision === 'review'));
     const rescuedCnt = review.filter((e) => e.rescued).length;
 
-    const admitStocks = admit.filter((e) => e.it.t === 'stock');
-    const admitEtfs = admit.length - admitStocks.length;
-    const admitHot = admit.filter((e) => e.isHot).length;
-    const admitCn = admitStocks.filter((e) => e.isCn).length;
-    const reviewHotCnt = review.filter((e) => e.isHot).length;
-    const otherReviewCnt = review.length - reviewHotCnt;
-    const reviewCn = review.filter((e) => e.isCn).length;
-    const rejectHot = reject.filter((e) => e.isHot).length;
-    const rejectCn = reject.filter((e) => e.isCn).length;
+    const fmtKpiSub = (list) => {
+      const st = list.filter((e) => e.it.t === 'stock').length;
+      const etf = list.length - st;
+      const hot = list.filter((e) => e.isHot).length;
+      const cn = list.filter((e) => e.isCn).length;
+      return `股票 ${st.toLocaleString()} ／ ETF ${etf.toLocaleString()} · 含熱門 ${hot.toLocaleString()} · 中概 ${cn.toLocaleString()}`;
+    };
 
     $('#kpi-admit').textContent = admit.length.toLocaleString();
-    $('#kpi-admit-sub').textContent = `股票 ${admitStocks.length.toLocaleString()} ／ ETF ${admitEtfs.toLocaleString()} · 含熱門 ${admitHot.toLocaleString()} · 中概 ${admitCn}`;
+    $('#kpi-admit-sub').textContent = fmtKpiSub(admit);
     $('#kpi-review').textContent = review.length.toLocaleString();
-    $('#kpi-review-sub').textContent = reviewHotCnt
-      ? `熱門股 ${reviewHotCnt} · 其他待覆核 ${otherReviewCnt}`
-      : `其他待覆核 ${otherReviewCnt} · 含中概 ${reviewCn}`;
+    $('#kpi-review-sub').textContent = fmtKpiSub(review);
     $('#kpi-reject').textContent = reject.length.toLocaleString();
-    $('#kpi-reject-sub').textContent = `全市場 ${active.length.toLocaleString()} 檔 · 含熱門 ${rejectHot.toLocaleString()} · 中概 ${rejectCn}`;
+    $('#kpi-reject-sub').textContent = fmtKpiSub(reject);
 
     let out = active;
     if (f.asset !== 'all') out = out.filter((e) => e.it.t === f.asset);

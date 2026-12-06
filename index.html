@@ -513,7 +513,8 @@
       </div>
       <div class="card p-5">
         <h3 class="font-semibold">只差一條就能入池的高成交標的</h3>
-        <p class="text-xs text-slate-500 mt-1 mb-3">30 日均成交額達 $500 萬以上、未觸發硬性剔除、僅被單一門檻擋下的股票與 ETF（依均額排序；若具「熱門」資格會同步附帶火焰標示）。點擊可查看原因。</p>
+        <p class="text-xs text-slate-500 mt-1 mb-3">30 日均成交額達 $500 萬以上、未觸發硬性剔除、僅被單一門檻擋下的股票與 ETF。</p>
+        <!-- 內部備註：依 30 日均成交額降序取前 20 檔；具 isHot 資格者同步附帶火焰圖標，點擊開啟詳情抽屜 -->
         <div id="near-miss" class="flex flex-wrap gap-2"></div>
       </div>
 
@@ -522,7 +523,8 @@
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 class="font-semibold">第一層硬性剔除：特殊證券結構歸類檢索</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">集中歸類權證、特別股、Unit 單位股、交易所債券／票據與 Rights 供股權，點擊代碼可直接查看詳情。</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">權證、特別股、Unit 單位股、交易所債券／票據與 Rights 供股權。</p>
+            <!-- 內部備註：點擊任意代碼列可直接開啟標的詳情抽屜 -->
           </div>
           <button id="spec-copy" type="button" class="btn-ghost text-xs px-3 py-1.5 shrink-0">複製代碼</button>
         </div>
@@ -650,13 +652,90 @@
         <h2 class="text-base font-bold mb-3">兩套方案與目前門檻對照</h2>
         <div class="overflow-x-auto"><table class="w-full text-sm" id="preset-table"></table></div>
       </div>
-      <div class="card p-5 sm:p-6">
-        <h2 class="text-base font-bold mb-3">判定結果說明</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-          <div class="rounded-xl p-3 border border-slate-200 dark:border-slate-800"><span class="badge badge-admit">符合准入</span><p class="mt-2 text-slate-600 dark:text-slate-400">所有規則通過（達門檻即直接納入），可放入核心交易池。</p></div>
-          <div class="rounded-xl p-3 border border-slate-200 dark:border-slate-800"><span class="badge badge-review">待覆核</span><p class="mt-2 text-slate-600 dark:text-slate-400">低於門檻 <button type="button" data-jump-param="warnBandPct" class="param-link param-link-amber" title="點擊調整緩衝預警帶比例"><span data-dyn-param="warnBandPct">5%</span></button> 以內（緩衝預警帶）、數據不完整，或熱門豁免。</p></div>
-          <div class="rounded-xl p-3 border border-slate-200 dark:border-slate-800"><span class="badge badge-reject">已剔除</span><p class="mt-2 text-slate-600 dark:text-slate-400">觸發硬性規則，或量化門檻未達標。</p></div>
-          <div class="rounded-xl p-3 border border-slate-200 dark:border-slate-800"><span class="badge badge-exit">no buy、可賣出</span><p class="mt-2 text-slate-600 dark:text-slate-400">已加入我的收藏的標的觸發准出：禁止加倉、允許賣出。</p></div>
+      <div class="card p-5 sm:p-6 space-y-5">
+        <div>
+          <h2 class="text-base font-bold mb-3">判定結果說明</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+            <div class="rounded-xl p-3 border border-slate-200 dark:border-slate-800"><span class="badge badge-admit">符合准入</span><p class="mt-2 text-slate-600 dark:text-slate-400">所有規則通過，可納入核心交易池。</p></div>
+            <div class="rounded-xl p-3 border border-slate-200 dark:border-slate-800"><span class="badge badge-review">待覆核</span><p class="mt-2 text-slate-600 dark:text-slate-400">低於門檻 <button type="button" data-jump-param="warnBandPct" class="param-link param-link-amber" title="點擊調整緩衝預警帶比例"><span data-dyn-param="warnBandPct">5%</span></button> 以內（緩衝預警帶）、數據待補或財報重編。</p></div>
+            <div class="rounded-xl p-3 border border-slate-200 dark:border-slate-800"><span class="badge badge-reject">已剔除</span><p class="mt-2 text-slate-600 dark:text-slate-400">觸發硬性規則，或量化門檻未達標。</p></div>
+            <div class="rounded-xl p-3 border border-slate-200 dark:border-slate-800"><span class="badge badge-exit">no buy、可賣出</span><p class="mt-2 text-slate-600 dark:text-slate-400">收藏標的觸發准出：禁止加倉、允許賣出。</p></div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200/80 dark:border-slate-800">
+          <h3 class="text-sm font-bold mb-3">標的標籤說明</h3>
+          <!-- 內部維護備註：此處對照 assets/app.js 中所有 tag-* 類別（資產分類、熱門/專區/人工操作、風險與硬性剔除） -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-muted shrink-0">個股</span>
+              <span class="text-slate-600 dark:text-slate-400">NYSE／NASDAQ 掛牌之普通股。</span>
+            </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-etf shrink-0">ETF</span>
+              <span class="text-slate-600 dark:text-slate-400">交易所掛牌之指數股票型基金／商品信託。</span>
+            </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-adr shrink-0">ADR</span>
+              <span class="text-slate-600 dark:text-slate-400">美國存託憑證（海外企業在美掛牌）。</span>
+            </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-cn shrink-0">中概股</span>
+              <span class="text-slate-600 dark:text-slate-400">註冊地或營運主體屬中國大陸／香港／澳門之在美標的。</span>
+            </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-new shrink-0">新股</span>
+              <span class="text-slate-600 dark:text-slate-400">上市滿 12 個月以內之新掛牌標的。</span>
+            </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-hot shrink-0"><img src="assets/img/icon-hot.svg" alt="" class="inline-block w-3.5 h-3.5 -mt-0.5 mr-0.5"/>熱門</span>
+              <span class="text-slate-600 dark:text-slate-400">列入「熱門清單」或 30 日均成交額達「高成交」門檻，享軟性門檻豁免。</span>
+            </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-va shrink-0"><img src="assets/img/icon-va.svg" alt="" class="inline-block w-3.5 h-3.5 -mt-0.5 mr-0.5"/>虛擬資產</span>
+              <span class="text-slate-600 dark:text-slate-400">加密貨幣現貨／期貨 ETF 或礦企、交易所、持幣概念股。</span>
+            </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-mine shrink-0">★ 我的收藏</span>
+              <span class="text-slate-600 dark:text-slate-400">已星號收藏的標的，觸發准出紅線時轉為「no buy、可賣出」。</span>
+            </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-override shrink-0">✓ 人工覆核納入</span>
+              <span class="text-slate-600 dark:text-slate-400">經詳情頁手動覆核或豁免放行入池（含「✓ 人工豁免納入」）。</span>
+            </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-bad shrink-0">OTC</span>
+              <span class="text-slate-600 dark:text-slate-400">場外／粉單市場標的，非主板掛牌。</span>
+            </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-bad shrink-0">SPAC</span>
+              <span class="text-slate-600 dark:text-slate-400">空白支票殼公司（SEC SIC 6770）。</span>
+            </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-bad shrink-0">特殊證券</span>
+              <span class="text-slate-600 dark:text-slate-400">Warrant 權證、Preferred 特別股、Unit 單位股、Rights 供股權、債券／票據。</span>
+            </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-bad shrink-0">PTP 10%稅</span>
+              <span class="text-slate-600 dark:text-slate-400">公開交易合夥企業，非美籍賣出須預扣 10% 聯邦稅（IRC §1446(f)）。</span>
+            </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-bad shrink-0">槓桿/反向</span>
+              <span class="text-slate-600 dark:text-slate-400">具倍數槓桿或反向放空結構之 ETF。</span>
+            </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-bad shrink-0">反向拆股</span>
+              <span class="text-slate-600 dark:text-slate-400">近 24 個月內曾反向拆股，或「將反向拆股」已公告即將生效。</span>
+            </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-bad shrink-0">合規紅線</span>
+              <span class="text-slate-600 dark:text-slate-400">觸發退市預警，或近 12 個月 SEC 8-K 破產／除牌／核數師辭任。</span>
+            </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-muted shrink-0">財報重編</span>
+              <span class="text-slate-600 dark:text-slate-400">近 12 個月內申報 SEC 8-K Item 4.02 財報重編，列為待覆核。</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -667,7 +746,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-lg font-bold">真實數據，每個交易日自動更新</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">GitHub Actions 於美東收盤後自動抓取以下官方／公開來源，生成數據檔並發佈到本站。全程免 API Key，打開網頁即是最新數據。</p>
+            <!-- 內部備註：GitHub Actions 於美東收盤後自動抓取官方／公開來源生成靜態 JSON，全程免 API Key -->
           </div>
           <div id="src-stamp" class="shrink-0 text-right text-sm"></div>
         </div>
@@ -676,7 +755,7 @@
       <div class="card p-5 sm:p-6">
         <h2 class="text-base font-bold mb-3">來源與用途</h2>
         <div class="overflow-x-auto"><table class="w-full text-sm" id="src-table"></table></div>
-        <p class="text-xs text-slate-500 mt-4 leading-relaxed">說明：30 日均成交額＝近 30 個交易日（收盤價 × 成交量）平均；未取得 30 日行情的極小型標的以單日成交額近似並標示「單日」。上市日優先序：StockAnalysis IPO 日 → Nasdaq 歷史首個交易日 → Nasdaq IPO 年份（推定）。本工具僅供研究篩選，不構成投資建議。</p>
+        <!-- 內部備註：30 日均成交額＝近 30 個交易日（收盤價×成交量）平均；未取得 30 日行情的極小型標的以單日成交額近似並標示「單日」。上市日優先序：StockAnalysis IPO 日 → Nasdaq 歷史首個交易日 → Nasdaq IPO 年份（推定）。 -->
       </div>
     </section>
   </main>

@@ -648,6 +648,22 @@
     toast(`已切換至「${scheme.name}」`);
   }
 
+  let pendingDeleteSchemeId = null;
+  function closeConfirmModal() {
+    pendingDeleteSchemeId = null;
+    const m = $('#confirm-modal');
+    if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+  }
+  function openDeleteSchemeConfirm(id) {
+    const scheme = state.customSchemes.find((s) => s.id === id);
+    if (!scheme) return;
+    pendingDeleteSchemeId = id;
+    const msg = $('#confirm-msg');
+    if (msg) msg.innerHTML = `即將刪除自訂方案 <strong class="text-[#121317] dark:text-white">「${esc(scheme.name)}」</strong>，刪除後該方案的門檻設定無法復原。`;
+    const m = $('#confirm-modal');
+    if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+  }
+
   function deleteCustomScheme(id) {
     const idx = state.customSchemes.findIndex((s) => s.id === id);
     if (idx < 0) return;
@@ -2647,7 +2663,7 @@
       const del = ev.target.closest('[data-del-scheme]');
       if (del) {
         ev.stopPropagation();
-        deleteCustomScheme(del.dataset.delScheme);
+        openDeleteSchemeConfirm(del.dataset.delScheme);
         return;
       }
       const btn = ev.target.closest('[data-preset]');
@@ -2805,8 +2821,18 @@
       renderCalendar();
     }));
 
+    $('#btn-confirm-cancel')?.addEventListener('click', closeConfirmModal);
+    $('#btn-confirm-ok')?.addEventListener('click', () => {
+      const id = pendingDeleteSchemeId;
+      closeConfirmModal();
+      if (id) deleteCustomScheme(id);
+    });
+    $('#confirm-modal')?.addEventListener('click', (ev) => {
+      if (ev.target.id === 'confirm-modal') closeConfirmModal();
+    });
+
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { closeDrawer(); closeSheet(); closeRecalcModal(); closeChangelog(); }
+      if (e.key === 'Escape') { closeDrawer(); closeSheet(); closeRecalcModal(); closeChangelog(); closeConfirmModal(); }
       if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
         e.preventDefault(); $('#search').focus();
       }

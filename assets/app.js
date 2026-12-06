@@ -759,8 +759,10 @@
     $('#kpi-review-sub').textContent = reviewHotCnt
       ? `熱門股 ${reviewHotCnt} · 其他待覆核 ${otherReviewCnt}`
       : `其他待覆核 ${otherReviewCnt} · 含中概股 ${reviewCn}`;
+    const hotTotal = active.filter((e) => e.isHot).length;
+    const hotRej = hotTotal - hotIn.length;
     $('#kpi-hot').textContent = hotIn.length.toLocaleString();
-    $('#kpi-hot-sub').textContent = `共 ${active.filter((e) => e.isHot).length} 檔熱門保留（含中概股 ${hotCn}）`;
+    $('#kpi-hot-sub').textContent = `全市場 ${hotTotal.toLocaleString()} 檔 · 已剔除 ${hotRej.toLocaleString()} 檔`;
     $('#kpi-reject').textContent = reject.length.toLocaleString();
     $('#kpi-reject-sub').textContent = `全市場 ${active.length.toLocaleString()} 檔（含中概股 ${rejectCn}）`;
 

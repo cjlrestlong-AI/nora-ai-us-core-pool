@@ -30,7 +30,9 @@ jobs:
         env:
           MAX_RUNTIME_SEC: '2800'
           SEC_USER_AGENT: 'NoraAIResearch research@nora-ai.org'
-        run: python3 scripts/build_data.py
+        run: |
+          pip install --quiet opencc-python-reimplemented
+          python3 scripts/build_data.py
 
       - name: Update official US / HK / A-Share trading calendar (past 3y ~ next 3y)
         run: |

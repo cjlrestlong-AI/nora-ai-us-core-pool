@@ -136,6 +136,11 @@
 
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const normQ = (s) => (window.normZh ? window.normZh(s) : String(s || '').toLowerCase());
+  const cnNorm = (it) => {
+    if (it._cnN === undefined) it._cnN = normQ(it.cn || '');
+    return it._cnN;
+  };
 
   function paramsEqual(a, b) {
     const keys = Object.keys(PRESETS.growth).filter((k) => k !== 'name');
@@ -784,16 +789,17 @@
     if (f.mineOnly) out = out.filter((e) => e.held);
     if (f.cnOnly) out = out.filter((e) => e.isCn);
     if (q) {
-      const secTypeTxt = { warrant: 'warrant 權證', preferred: 'preferred 特別股 優先股', unit: 'unit 單位股', notes: 'notes 債券 票據', right: 'rights 供股權' };
+      const qn = normQ(q);
+      const secTypeTxt = { warrant: 'warrant 权证', preferred: 'preferred 特别股 优先股', unit: 'unit 单位股', notes: 'notes 债券 票据', right: 'rights 供股权' };
       out = out.filter((e) =>
-        e.it.s.toLowerCase().includes(q) ||
-        (e.it.cn || '').toLowerCase().includes(q) ||
-        (e.it.n || '').toLowerCase().includes(q) ||
-        (e.it.fn || '').toLowerCase().includes(q) ||
-        (secTypeTxt[e.it.st] || '').includes(q) ||
-        (e.it.sec || '').toLowerCase().includes(q) ||
-        (e.it.ind || '').toLowerCase().includes(q) ||
-        (e.it.cat || '').toLowerCase().includes(q)
+        e.it.s.toLowerCase().includes(qn) ||
+        cnNorm(e.it).includes(qn) ||
+        (e.it.n || '').toLowerCase().includes(qn) ||
+        (e.it.fn || '').toLowerCase().includes(qn) ||
+        (secTypeTxt[e.it.st] || '').includes(qn) ||
+        (e.it.sec || '').toLowerCase().includes(qn) ||
+        (e.it.ind || '').toLowerCase().includes(qn) ||
+        (e.it.cat || '').toLowerCase().includes(qn)
       );
     }
 
@@ -965,13 +971,14 @@
     else if (f.status === 'review') out = out.filter((e) => e.decision === 'review');
     else if (f.status === 'reject') out = out.filter((e) => e.decision === 'reject' || e.decision === 'exit');
     if (q) {
+      const qn = normQ(q);
       out = out.filter((e) =>
-        e.it.s.toLowerCase().includes(q) ||
-        (e.it.cn || '').toLowerCase().includes(q) ||
-        (e.it.n || '').toLowerCase().includes(q) ||
-        (e.it.fn || '').toLowerCase().includes(q) ||
-        (e.it.sec || '').toLowerCase().includes(q) ||
-        (e.it.cat || '').toLowerCase().includes(q)
+        e.it.s.toLowerCase().includes(qn) ||
+        cnNorm(e.it).includes(qn) ||
+        (e.it.n || '').toLowerCase().includes(qn) ||
+        (e.it.fn || '').toLowerCase().includes(qn) ||
+        (e.it.sec || '').toLowerCase().includes(qn) ||
+        (e.it.cat || '').toLowerCase().includes(qn)
       );
     }
 
@@ -1089,12 +1096,13 @@
     let out = allVa;
     if (f.asset !== 'all') out = out.filter((e) => e.it.t === f.asset);
     if (q) {
+      const qn = normQ(q);
       out = out.filter((e) =>
-        e.it.s.toLowerCase().includes(q) ||
-        (e.it.cn || '').toLowerCase().includes(q) ||
-        (e.it.n || '').toLowerCase().includes(q) ||
-        (e.it.fn || '').toLowerCase().includes(q) ||
-        (e.it.cat || '').toLowerCase().includes(q)
+        e.it.s.toLowerCase().includes(qn) ||
+        cnNorm(e.it).includes(qn) ||
+        (e.it.n || '').toLowerCase().includes(qn) ||
+        (e.it.fn || '').toLowerCase().includes(qn) ||
+        (e.it.cat || '').toLowerCase().includes(qn)
       );
     }
 
@@ -2081,12 +2089,12 @@
     $$('[data-drill-mode]').forEach((b) => b.classList.toggle('active', b.dataset.drillMode === d.mode));
 
     let list = d.mode === 'sole' ? allSole : allHits;
-    const q = (d.q || '').trim().toLowerCase();
+    const q = normQ((d.q || '').trim());
     if (q) {
       list = list.filter((e) =>
         e.it.s.toLowerCase().includes(q) ||
         (e.it.n || '').toLowerCase().includes(q) ||
-        (e.it.cn || '').toLowerCase().includes(q)
+        cnNorm(e.it).includes(q)
       );
     }
     d.filtered = list;
@@ -2152,13 +2160,13 @@
     const all = state.evals
       .filter((e) => e.deduped)
       .sort((a, b) => (b.dedupedPrimaryDv || 0) - (a.dedupedPrimaryDv || 0));
-    const q = (qRaw || '').trim().toLowerCase();
+    const q = normQ((qRaw || '').trim());
     const list = q
       ? all.filter((e) =>
           e.it.s.toLowerCase().includes(q) ||
           (e.dedupedInto || '').toLowerCase().includes(q) ||
           (e.it.n || '').toLowerCase().includes(q) ||
-          (e.it.cn || '').toLowerCase().includes(q)
+          cnNorm(e.it).includes(q)
         )
       : all;
     dedupeFilteredCache = list;
@@ -2215,7 +2223,7 @@
     let list = allSpec;
     if (sf.type !== 'all') list = list.filter((e) => e.it.st === sf.type);
     if (sf.ex !== 'all') list = list.filter((e) => (e.it.ex || '').toUpperCase().includes(sf.ex));
-    const q = (sf.q || '').trim().toLowerCase();
+    const q = normQ((sf.q || '').trim());
     if (q) {
       list = list.filter((e) => {
         const m = SPECIAL_SEC_MAP[e.it.st];
@@ -2223,8 +2231,8 @@
           e.it.s.toLowerCase().includes(q) ||
           (e.it.fn || '').toLowerCase().includes(q) ||
           (e.it.n || '').toLowerCase().includes(q) ||
-          (e.it.cn || '').toLowerCase().includes(q) ||
-          (m?.label || '').toLowerCase().includes(q)
+          cnNorm(e.it).includes(q) ||
+          normQ(m?.label || '').includes(q)
         );
       });
     }

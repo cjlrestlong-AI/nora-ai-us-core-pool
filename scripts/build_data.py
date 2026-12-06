@@ -641,14 +641,20 @@ def fetch_cn_names_tencent(symbols: list[str], cache: dict) -> dict:
                     out[sym] = name
         return out
 
+    cc = None
+    try:
+        from opencc import OpenCC
+        cc = OpenCC("s2hk")
+    except Exception:
+        pass
     batches = [need[i:i + 80] for i in range(0, len(need), 80)]
     added = 0
     with cf.ThreadPoolExecutor(max_workers=8) as ex:
         for res in ex.map(_batch, batches):
             for k, v in res.items():
-                cache[k] = v
+                cache[k] = cc.convert(v) if cc else v
                 added += 1
-    log(f"騰訊財經中文名稱補齊：新增 {added} 檔，快取共 {len(cache)} 檔")
+    log(f"騰訊財經繁體中文名稱補齊：新增 {added} 檔，快取共 {len(cache)} 檔")
     return cache
 
 

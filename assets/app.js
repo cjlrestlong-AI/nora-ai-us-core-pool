@@ -606,7 +606,11 @@
       for (const arr of byCik.values()) {
         if (arr.length <= 1) continue;
         arr.sort((a, b) => (b.it.dv || 0) - (a.it.dv || 0));
-        for (let i = 1; i < arr.length; i++) arr[i].deduped = true;
+        for (let i = 1; i < arr.length; i++) {
+          arr[i].deduped = true;
+          arr[i].dedupedInto = arr[0].it.s;
+          arr[i].dedupedPrimaryDv = arr[0].it.dv || 0;
+        }
       }
     }
     state.evals = list;
@@ -762,6 +766,13 @@
     $('#kpi-review-sub').textContent = fmtKpiSub(review);
     $('#kpi-reject').textContent = reject.length.toLocaleString();
     $('#kpi-reject-sub').textContent = fmtKpiSub(reject);
+    const dedupedList = state.evals.filter((e) => e.deduped);
+    if ($('#kpi-dedupe')) {
+      $('#kpi-dedupe').textContent = dedupedList.length.toLocaleString();
+      $('#kpi-dedupe-sub').textContent = state.params.dedupe
+        ? `同公司次要股種 · 點擊查清單`
+        : '去重已關閉 · 全量計入';
+    }
 
     let out = active;
     if (f.asset !== 'all') out = out.filter((e) => e.it.t === f.asset);
@@ -2108,6 +2119,71 @@
     }).join('');
   }
 
+  let dedupeFilteredCache = [];
+  function openDedupeModal() {
+    const input = $('#dedupe-search');
+    if (input) input.value = '';
+    const modal = $('#dedupe-modal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    renderDedupeModal('');
+  }
+
+  function closeDedupeModal() {
+    const modal = $('#dedupe-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  }
+
+  function renderDedupeModal(qRaw = '') {
+    const all = state.evals
+      .filter((e) => e.deduped)
+      .sort((a, b) => (b.dedupedPrimaryDv || 0) - (a.dedupedPrimaryDv || 0));
+    const q = (qRaw || '').trim().toLowerCase();
+    const list = q
+      ? all.filter((e) =>
+          e.it.s.toLowerCase().includes(q) ||
+          (e.dedupedInto || '').toLowerCase().includes(q) ||
+          (e.it.n || '').toLowerCase().includes(q) ||
+          (e.it.cn || '').toLowerCase().includes(q)
+        )
+      : all;
+    dedupeFilteredCache = list;
+
+    if ($('#dedupe-badge')) {
+      $('#dedupe-badge').textContent = state.params.dedupe
+        ? `共 ${all.length.toLocaleString()} 檔（顯示 ${list.length.toLocaleString()} 檔）`
+        : '目前已關閉自動去重（0 檔）';
+    }
+    const tbody = $('#dedupe-tbody');
+    if (!tbody) return;
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">${state.params.dedupe ? '查無符合條件的去重標的' : '目前方案已關閉「同公司多類別股自動去重」，無折疊標的'}</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = list.map((e) => {
+      const it = e.it;
+      return `<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+        <td class="py-2 px-3 font-semibold tabular-nums">
+          <button type="button" data-open="${esc(it.s)}" class="text-indigo-700 dark:text-indigo-400 hover:underline">${esc(it.s)}</button>
+        </td>
+        <td class="py-2 px-3 text-slate-700 dark:text-slate-200">
+          <div class="truncate max-w-[240px]" title="${esc(it.fn || it.n || it.s)}">${esc(it.n || it.s)}</div>
+          ${it.cn ? `<div class="text-[11px] text-slate-400 truncate max-w-[240px]">${esc(it.cn)}</div>` : ''}
+        </td>
+        <td class="py-2 px-3 text-right tabular-nums text-slate-500 dark:text-slate-400">${fmtDv(it.dv)}</td>
+        <td class="py-2 px-3 font-semibold tabular-nums">
+          <button type="button" data-open="${esc(e.dedupedInto || '')}" class="text-emerald-700 dark:text-emerald-400 hover:underline">${esc(e.dedupedInto || '—')}</button>
+        </td>
+        <td class="py-2 px-3 text-right tabular-nums font-medium text-slate-800 dark:text-slate-100">${fmtDv(e.dedupedPrimaryDv)}</td>
+      </tr>`;
+    }).join('');
+  }
+
   function renderSpecialSecPanel() {
     const tbody = $('#spec-tbody');
     if (!tbody) return;
@@ -2990,10 +3066,25 @@
     });
     $$('[data-kpi]').forEach((b) => b.addEventListener('click', () => {
       const k = b.dataset.kpi;
+      if (k === 'dedupe') { openDedupeModal(); return; }
       if (k === 'hot') { state.filters.status = 'pool'; state.filters.hotOnly = true; }
       else { state.filters.status = k; state.filters.hotOnly = false; }
       state.filters.page = 1; applyFilters(); renderList();
     }));
+    $('#btn-close-dedupe')?.addEventListener('click', closeDedupeModal);
+    $('#dedupe-modal')?.addEventListener('click', (ev) => {
+      if (ev.target === $('#dedupe-modal')) closeDedupeModal();
+    });
+    let dedupeSearchTimer;
+    $('#dedupe-search')?.addEventListener('input', (e) => {
+      clearTimeout(dedupeSearchTimer);
+      dedupeSearchTimer = setTimeout(() => renderDedupeModal(e.target.value), 120);
+    });
+    $('#dedupe-copy')?.addEventListener('click', () => {
+      const syms = dedupeFilteredCache.map((e) => e.it.s).join('\n');
+      if (!syms) return toast('沒有可複製的代碼');
+      navigator.clipboard?.writeText(syms).then(() => toast(`已複製 ${dedupeFilteredCache.length} 檔去重次要股種代碼`));
+    });
     $('#btn-empty-reset').addEventListener('click', () => {
       state.filters = { ...state.filters, q: '', asset: 'all', status: 'pool', hotOnly: false, mineOnly: false, cnOnly: false, page: 1 };
       $('#search').value = '';

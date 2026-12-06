@@ -114,7 +114,7 @@
       </div>
 
       <!-- KPI Strip (1px hairline grid) -->
-      <div class="kpi-strip grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/70 dark:divide-white/10">
+      <div class="kpi-strip grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-slate-200/70 dark:divide-white/10">
         <button data-kpi="admit" class="kpi-card group">
           <div class="kpi-label text-emerald-700 dark:text-emerald-400"><span class="dot bg-emerald-500"></span>符合准入</div>
           <div id="kpi-admit" class="kpi-value text-[#121317] dark:text-white">–</div>
@@ -123,12 +123,17 @@
         <button data-kpi="review" class="kpi-card group">
           <div class="kpi-label text-amber-700 dark:text-amber-400"><span class="dot bg-amber-500"></span>待覆核</div>
           <div id="kpi-review" class="kpi-value text-[#121317] dark:text-white">–</div>
-          <div id="kpi-review-sub" class="kpi-sub">熱門股 –</div>
+          <div id="kpi-review-sub" class="kpi-sub">股票 – ／ ETF –</div>
         </button>
         <button data-kpi="reject" class="kpi-card group">
           <div class="kpi-label text-[#5f6368] dark:text-slate-300"><span class="dot bg-rose-500"></span>已剔除</div>
           <div id="kpi-reject" class="kpi-value text-[#5f6368] dark:text-slate-300">–</div>
-          <div id="kpi-reject-sub" class="kpi-sub">全市場 – 檔中</div>
+          <div id="kpi-reject-sub" class="kpi-sub">股票 – ／ ETF –</div>
+        </button>
+        <button data-kpi="dedupe" class="kpi-card group">
+          <div class="kpi-label text-indigo-700 dark:text-indigo-400"><span class="dot bg-indigo-500"></span>多類別去重</div>
+          <div id="kpi-dedupe" class="kpi-value text-[#5f6368] dark:text-slate-300">–</div>
+          <div id="kpi-dedupe-sub" class="kpi-sub">同公司次要股種 · 點擊查清單</div>
         </button>
       </div>
 
@@ -750,7 +755,7 @@
   </main>
 
   <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500">
-    Nora-AI 美股核心交易池篩選器 · 數據僅供參考，不構成投資建議 · <button id="btn-changelog" type="button" class="text-slate-400 hover:text-[#121317] dark:hover:text-white underline decoration-slate-300 dark:decoration-slate-700 underline-offset-4 transition-colors"><span id="footer-ver">v2.4</span> 更新日誌</button>
+    Nora-AI 美股核心交易池篩選器 · 數據僅供參考，不構成投資建議 · <button id="btn-changelog" type="button" class="text-slate-400 hover:text-[#121317] dark:hover:text-white underline decoration-slate-300 dark:decoration-slate-700 underline-offset-4 transition-colors"><span id="footer-ver">v2.4.1</span> 更新日誌</button>
   </footer>
 
   <!-- ============ Params Sheet ============ -->
@@ -937,6 +942,41 @@
     </div>
   </div>
 
+  <!-- ============ Dedupe List Modal (同公司多類別股去重清單) ============ -->
+  <div id="dedupe-modal" class="fixed inset-0 z-[45] hidden items-center justify-center bg-black/45 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-label="同公司多類別股去重清單">
+    <div class="recalc-card max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden view-enter">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-200/70 dark:border-white/10 shrink-0">
+        <div class="flex items-center gap-2 flex-wrap min-w-0">
+          <h3 class="text-sm font-semibold tracking-tight">同公司多類別股自動去重清單</h3>
+          <span id="dedupe-badge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"></span>
+        </div>
+        <button id="btn-close-dedupe" type="button" class="btn-icon shrink-0" aria-label="關閉"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="px-5 py-3 border-b border-slate-200/70 dark:border-white/10 flex flex-wrap items-center gap-2.5 shrink-0">
+        <p class="text-xs text-slate-500 dark:text-slate-400 w-full">同一 SEC CIK 公司若同時掛牌多類別普通股（如 GOOG／GOOGL、BRK.A／BRK.B），系統僅保留 30 日均成交額最高的主力股種參與評分，其餘次要股種自動折疊於此。</p>
+        <div class="relative flex-1 min-w-[200px]">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="dedupe-search" type="search" placeholder="搜尋次要股種、主力股種或公司名稱…" class="w-full pl-9 pr-3 py-1.5 rounded-full text-xs bg-[#f8f9fb] dark:bg-[#181a22] border border-[#e5e7eb] dark:border-[#242731] focus:outline-none focus:border-[#121317] dark:focus:border-white transition-colors" />
+        </div>
+        <button id="dedupe-copy" type="button" class="btn-ghost text-xs px-3 py-1.5 shrink-0">複製代碼</button>
+      </div>
+      <div class="flex-1 overflow-y-auto">
+        <table class="w-full text-xs">
+          <thead class="sticky top-0 bg-slate-50/95 dark:bg-[#13151d]/95 backdrop-blur text-slate-500 border-b border-slate-200/80 dark:border-slate-800">
+            <tr>
+              <th class="py-2 px-3 text-left font-medium w-28">折疊次要股種</th>
+              <th class="py-2 px-3 text-left font-medium">公司名稱</th>
+              <th class="py-2 px-3 text-right font-medium w-28">次要股 30 日均額</th>
+              <th class="py-2 px-3 text-left font-medium w-28">保留主力股種</th>
+              <th class="py-2 px-3 text-right font-medium w-28">主力股 30 日均額</th>
+            </tr>
+          </thead>
+          <tbody id="dedupe-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <!-- ============ Version Changelog Timeline Modal ============ -->
   <div id="changelog-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/45 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-label="版本說明與更新時間軸">
     <div class="recalc-card max-w-xl w-full max-h-[82vh] flex flex-col overflow-hidden view-enter">
@@ -945,7 +985,7 @@
           <img src="assets/img/logo-mark-black-32.png?v=20261206g" alt="" class="w-4 h-4 object-contain dark:hidden" />
           <img src="assets/img/logo-mark-32.png?v=20261206g" alt="" class="w-4 h-4 object-contain hidden dark:block" />
           <h3 class="text-sm font-semibold tracking-tight">版本說明與演進時間軸</h3>
-          <span id="changelog-cur" class="px-2 py-0.5 rounded-full bg-[#f4f5f7] dark:bg-[#1a1d26] text-[11px] font-medium text-[#5f6368] dark:text-slate-300">v2.4</span>
+          <span id="changelog-cur" class="px-2 py-0.5 rounded-full bg-[#f4f5f7] dark:bg-[#1a1d26] text-[11px] font-medium text-[#5f6368] dark:text-slate-300">v2.4.1</span>
         </div>
         <button id="btn-close-changelog" type="button" class="btn-icon" aria-label="關閉"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
@@ -972,6 +1012,6 @@
     </div>
   </div>
 
-  <script src="assets/app.js?v=20261206t"></script>
+  <script src="assets/app.js?v=20261206u"></script>
 </body>
 </html>

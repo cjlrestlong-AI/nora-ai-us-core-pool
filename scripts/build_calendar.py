@@ -177,6 +177,32 @@ def fetch_szse_year(year: int) -> dict[str, dict] | None:
     return events
 
 
+# 依據《國務院辦公廳關於 2027 年部分節假日安排的通知》（國辦發明電〔2026〕10 號）
+# A 股休市規則：法定節假日與調休期間之工作日休市；週末調休上班日（1/31、2/14、5/8、9/26、10/9）A 股仍週末休市。
+CN_STATE_COUNCIL_HOLIDAYS: dict[int, dict[str, dict[str, str]]] = {
+    2027: {
+        "2027-01-01": {"s": "closed", "l": "元旦休市"},
+        "2027-02-05": {"s": "closed", "l": "春節休市（除夕）"},
+        "2027-02-08": {"s": "closed", "l": "春節休市"},
+        "2027-02-09": {"s": "closed", "l": "春節休市"},
+        "2027-02-10": {"s": "closed", "l": "春節休市"},
+        "2027-02-11": {"s": "closed", "l": "春節休市"},
+        "2027-02-12": {"s": "closed", "l": "春節休市"},
+        "2027-04-05": {"s": "closed", "l": "清明節休市"},
+        "2027-05-03": {"s": "closed", "l": "勞動節休市"},
+        "2027-05-04": {"s": "closed", "l": "勞動節休市"},
+        "2027-05-05": {"s": "closed", "l": "勞動節休市"},
+        "2027-06-09": {"s": "closed", "l": "端午節休市"},
+        "2027-09-15": {"s": "closed", "l": "中秋節休市"},
+        "2027-10-01": {"s": "closed", "l": "國慶節休市"},
+        "2027-10-04": {"s": "closed", "l": "國慶節休市"},
+        "2027-10-05": {"s": "closed", "l": "國慶節休市"},
+        "2027-10-06": {"s": "closed", "l": "國慶節休市"},
+        "2027-10-07": {"s": "closed", "l": "國慶節休市"},
+    }
+}
+
+
 def build_cn_market(start_year: int, end_year: int):
     events = {}
     official_max_year = start_year - 1
@@ -203,6 +229,10 @@ def build_cn_market(start_year: int, end_year: int):
                 cur += dt.timedelta(days=1)
             official_max_year = max(official_max_year, y)
             print(f"  [CN] {y}: XSHG 官方曆表備援 ({cnt} 平日休市)")
+        elif y in CN_STATE_COUNCIL_HOLIDAYS:
+            events.update(CN_STATE_COUNCIL_HOLIDAYS[y])
+            official_max_year = max(official_max_year, y)
+            print(f"  [CN] {y}: 國務院辦公廳正式節假日安排 ({len(CN_STATE_COUNCIL_HOLIDAYS[y])} 平日休市)")
         else:
             print(f"  [CN] {y}: 交易所尚未公佈（標記待公佈）")
     return events, official_max_year
@@ -235,7 +265,8 @@ def main():
             "sources": [
                 {"market": "美股 (NYSE / NASDAQ)", "name": "NYSE Holidays & Trading Hours / exchange_calendars (XNYS)", "url": "https://www.nyse.com/markets/hours-calendars"},
                 {"market": "港股 (HKEX)", "name": "香港交易所官方節假日與半日市通告 / exchange_calendars (XHKG)", "url": "https://www.hkex.com.hk/Mutual-Market/Stock-Connect/Reference-Materials/Trading-Hour,-Trading-and-Settlement-Calendar?sc_lang=zh-HK"},
-                {"market": "A 股 (SSE / SZSE)", "name": "上海證券交易所官方休市安排 (sse.com.cn) / 深交所 API (XSHG)", "url": "https://www.sse.com.cn/disclosure/dealinstruc/closed/"},
+                {"market": "A 股 · 上交所 (SSE)", "name": "上海證券交易所官方休市安排 (sse.com.cn) / 國務院節假日通知", "url": "https://www.sse.com.cn/disclosure/dealinstruc/closed/"},
+                {"market": "A 股 · 深交所 (SZSE)", "name": "深圳證券交易所官方交易日曆 (szse.cn)", "url": "https://www.szse.cn/szhk/hkbussiness/tradecalendar/index.html"},
             ],
         },
         "us": us_events,

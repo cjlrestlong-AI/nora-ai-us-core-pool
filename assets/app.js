@@ -983,7 +983,7 @@
       const chg = qLive ? qLive.chg : it.chg;
       const inlineTags = [
         overrideTagHtml(e),
-        it.hotList ? `<span class="tag tag-hot">${HOT_ICO}熱門清單</span>` : '<span class="tag tag-hot">高成交</span>',
+        `<span class="tag tag-hot">${HOT_ICO}熱門</span>`,
         it.t === 'etf' ? '<span class="tag tag-etf">ETF</span>' : (it.st === 'adr' ? '<span class="tag tag-adr">ADR</span>' : '<span class="tag tag-muted">個股</span>'),
         e.isCn ? '<span class="tag tag-cn">中概股</span>' : '',
         e.isVa ? `<span class="tag tag-va">${VA_ICO}虛擬資產</span>` : '',
@@ -1031,7 +1031,7 @@
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="font-bold text-base">${esc(it.s)}</span>
               ${it.cn ? `<span class="text-xs font-medium text-slate-700 dark:text-slate-200">${esc(it.cn)}</span>` : ''}
-              <span class="tag tag-hot">${it.hotList ? `${HOT_ICO}熱門清單` : '高成交'}</span>
+              <span class="tag tag-hot">${HOT_ICO}熱門</span>
               ${e.isCn ? '<span class="tag tag-cn">中概股</span>' : ''}
               ${badgeHtml(e.decision)}
             </div>
@@ -1337,7 +1337,7 @@
       badgeHtml(e.decision),
       overrideTagHtml(e),
       it.t === 'etf' ? '<span class="tag tag-etf">ETF</span>' : (it.st === 'adr' ? '<span class="tag tag-adr">ADR</span>' : '<span class="tag tag-muted">個股</span>'),
-      e.isHot ? `<span class="tag tag-hot">${HOT_ICO}${it.hotList ? '熱門清單' : '熱門'}</span>` : '',
+      e.isHot ? `<span class="tag tag-hot">${HOT_ICO}熱門</span>` : '',
       e.isCn ? '<span class="tag tag-cn">中概股</span>' : '',
       e.isVa ? `<span class="tag tag-va">${VA_ICO}虛擬資產</span>` : '',
       e.held ? '<span class="tag tag-mine">★ 我的收藏</span>' : '',

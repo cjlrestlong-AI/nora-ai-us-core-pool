@@ -4,13 +4,13 @@ Nora-AI 美股核心交易池 — 每日數據建置腳本（免 API Key）
 
 由 GitHub Actions 每個交易日收盤後自動執行，輸出：
   data/universe.json   全量 NYSE / NASDAQ 股票與 ETF 的篩選所需欄位
-  data/bars.json       候選標的近 30 個交易日真實 OHLCV（抽屜 K 線用）
+  data/bars/*.json     全量普通股／ADR 與 ETF 近 30 交易日真實 OHLCV（依 A–Z 分片，兼作增量滾動快取）
   data/cache/*.json    上市日 / 拆股 / ETF 資料快取（避免每天重抓）
 
 數據來源（全部為官方或公開免費來源）：
   1. Nasdaq Trader 證券目錄   nasdaqlisted.txt / otherlisted.txt   交易所、ETF 標記、測試股、Nasdaq 財務狀態（退市預警）
   2. Nasdaq 官方 Screener API  全量股票：價格、市值、當日量、IPO 年份、國家、產業；全量 ETF 價格
-  3. Nasdaq 歷史行情 API       候選標的近 30 交易日真實 OHLCV → 30 日均成交額 / 均量 / 連續低價天數
+  3. Nasdaq 歷史行情 API       全量普通股／ADR 與 ETF 近 30 交易日真實 OHLCV → 30 日均成交額 / 均量 / 連續低價天數
   4. SEC EDGAR                 company_tickers_exchange（CIK）、submissions（近 12 個月 8-K Item、SIC 6770 SPAC）
   5. Nasdaq 拆股日曆           近 6 個月拆股（每日累積寫入快取，形成長期歷史）
   6. StockAnalysis 公開頁面    個股精準 IPO 日、最近一次拆股（含反向拆股）；ETF 成立日與 AUM
@@ -35,8 +35,10 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "data")
+BARS_DIR = os.path.join(DATA_DIR, "bars")
 CACHE_DIR = os.path.join(DATA_DIR, "cache")
 os.makedirs(CACHE_DIR, exist_ok=True)
+os.makedirs(BARS_DIR, exist_ok=True)
 
 BROWSER_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -48,7 +50,7 @@ TODAY = dt.date.today()
 MAX_RUNTIME_SEC = int(os.environ.get("MAX_RUNTIME_SEC", "3000"))  # 50 分鐘保護
 START_TS = time.time()
 
-# 預篩門檻（必須比網頁上能設定的最寬鬆參數更寬，才不會漏掉標的）
+# 預篩門檻（用於 SEC 8-K 與 StockAnalysis 深度掃描；30 日真實日線已全面放開至全量普通股／ADR 與 ETF）
 PRE_MIN_MCAP = 3e8          # 3 億美元
 PRE_MIN_DOLLAR_VOL = 5e6    # 當日成交額 500 萬美元
 PRE_MIN_PRICE = 1.0
@@ -84,7 +86,7 @@ class RateLimiter:
             self.next_t = now + self.interval
 
 
-NASDAQ_RL = RateLimiter(12)
+NASDAQ_RL = RateLimiter(18)
 SEC_RL = RateLimiter(8)      # SEC 官方上限 10 req/s
 SA_RL = RateLimiter(4)
 
@@ -360,6 +362,86 @@ def fetch_bars(sym: str, asset: str, days_back: int = 70):
         bars.append([d, o or c, h or c, l or c, c, int(v or 0)])
     bars.sort(key=lambda b: b[0])
     return bars[-30:]
+
+
+def bar_shard_key(sym: str) -> str:
+    if sym and sym[0].isascii() and sym[0].isalpha():
+        return sym[0].upper()
+    return "OTHER"
+
+
+def _mmdd_to_iso(mmdd: str, ref_date: dt.date) -> str:
+    if len(mmdd) == 10 and mmdd[4] == "-":
+        return mmdd
+    mm, dd = int(mmdd[:2]), int(mmdd[3:5])
+    y = ref_date.year
+    try:
+        cand = dt.date(y, mm, dd)
+    except ValueError:
+        cand = dt.date(y - 1, mm, dd)
+        return cand.isoformat()
+    if cand > ref_date + dt.timedelta(days=7):
+        try:
+            cand = dt.date(y - 1, mm, dd)
+        except ValueError:
+            cand = dt.date(y - 1, mm, min(dd, 28))
+    return cand.isoformat()
+
+
+def load_bars_cache() -> dict[str, list]:
+    """從現有 A–Z 分片（或舊版 data/bars.json）還原完整 YYYY-MM-DD 30 日線快取。"""
+    cache: dict[str, list] = {}
+    shard_files = []
+    if os.path.isdir(BARS_DIR):
+        shard_files = [os.path.join(BARS_DIR, fn) for fn in sorted(os.listdir(BARS_DIR)) if fn.endswith(".json")]
+    if not shard_files:
+        legacy = os.path.join(DATA_DIR, "bars.json")
+        if os.path.exists(legacy):
+            shard_files = [legacy]
+    for path in shard_files:
+        j = load_json(path, {})
+        as_of_s = j.get("asOf") or TODAY.isoformat()
+        try:
+            ref_d = dt.date.fromisoformat(as_of_s)
+        except Exception:
+            ref_d = TODAY
+        for sym, rows in (j.get("bars") or {}).items():
+            if not rows:
+                continue
+            full_rows = []
+            for b in rows:
+                try:
+                    iso = _mmdd_to_iso(str(b[0]), ref_d)
+                    full_rows.append([iso, float(b[1]), float(b[2]), float(b[3]), float(b[4]), int(b[5])])
+                except Exception:
+                    continue
+            if full_rows:
+                full_rows.sort(key=lambda x: x[0])
+                cache[sym] = full_rows[-30:]
+    return cache
+
+
+def merge_bars(existing: list | None, fresh: list | None) -> list:
+    by_date: dict[str, list] = {}
+    for b in (existing or []):
+        by_date[b[0]] = b
+    for b in (fresh or []):
+        by_date[b[0]] = b
+    out = sorted(by_date.values(), key=lambda x: x[0])
+    return out[-30:]
+
+
+def save_bars_sharded(bars_out: dict[str, list], as_of: str) -> dict[str, int]:
+    os.makedirs(BARS_DIR, exist_ok=True)
+    shards: dict[str, dict[str, list]] = {chr(c): {} for c in range(ord("A"), ord("Z") + 1)}
+    shards["OTHER"] = {}
+    for sym, rows in bars_out.items():
+        shards[bar_shard_key(sym)][sym] = rows
+    counts = {}
+    for k, d in shards.items():
+        save_json(os.path.join(BARS_DIR, f"{k}.json"), {"asOf": as_of, "bars": d}, compact=True)
+        counts[k] = len(d)
+    return counts
 
 
 def fetch_first_trade_date(sym: str, asset: str):
@@ -742,8 +824,12 @@ def main() -> int:
             it["cat"] = info["category"]
         if info.get("assetClass"):
             it["ac"] = info["assetClass"]
-    etf_bar_cands = [s for s in etf_cands if (universe[s].get("aum") or 0) >= PRE_MIN_ETF_AUM or universe[s].get("hotList")]
-    log(f"ETF 進入 30 日行情抓取：{len(etf_bar_cands)} 檔")
+    all_stock_bar_cands = [s for s, it in universe.items() if it["t"] == "stock" and it["st"] in ("common", "adr")]
+    all_etf_bar_cands = list(etf_cands)
+    core_bar_set = set(stock_cands) | {
+        s for s in etf_cands if (universe[s].get("aum") or 0) >= PRE_MIN_ETF_AUM or universe[s].get("hotList")
+    }
+    log(f"30 日行情全量目標：普通股/ADR {len(all_stock_bar_cands)} 檔 + ETF {len(all_etf_bar_cands)} 檔 = {len(all_stock_bar_cands) + len(all_etf_bar_cands)} 檔")
 
     # ---- 個股 IPO 日 / 拆股（StockAnalysis，快取 30 天，新上市每天重查）----
     stat_cache_path = os.path.join(CACHE_DIR, "stock_stats.json")
@@ -762,15 +848,61 @@ def main() -> int:
             stat_cache[s] = v
     save_json(stat_cache_path, stat_cache, compact=False)
 
-    # ---- 30 日真實行情（優先熱門股、高市值/AUM、高單日成交額）----
+    # ---- 30 日真實行情（增量滾動快取：全量普通股/ADR + 全量 ETF）----
+    bars_cache = load_bars_cache()
+    miss_cache_path = os.path.join(CACHE_DIR, "bars_miss.json")
+    miss_cache = load_json(miss_cache_path, {})
+    miss_cutoff = (TODAY - dt.timedelta(days=14)).isoformat()
+    probe = fetch_bars("AAPL", "stocks", days_back=12) or []
+    latest_td = probe[-1][0] if probe else TODAY.isoformat()
+    log(f"既有 30 日線快取：{len(bars_cache)} 檔，最新交易日探測：{latest_td}")
+
     def bar_prio(k):
-        it = universe[k[0]]
+        sym = k[0]
+        it = universe[sym]
         dv1 = (it.get("px") or 0) * (it.get("v1") or 0)
         sz = it.get("aum") if it["t"] == "etf" else (it.get("mc") or 0)
-        return (k[0] not in hot_set, -(sz or 0) - dv1 * 10)
-    bar_keys = sorted([(s, "stocks") for s in stock_cands] + [(s, "etf") for s in etf_bar_cands], key=bar_prio)
-    bars_res = run_parallel("Nasdaq 30 日行情", lambda k: fetch_bars(k[0], k[1]), bar_keys, workers=12,
+        has_cache = bool(bars_cache.get(sym))
+        if sym in hot_set:
+            tier = 0
+        elif sym in core_bar_set:
+            tier = 1
+        elif not has_cache:
+            tier = 2  # 優先補齊尚未有 30 日線的標的
+        else:
+            tier = 3  # 已有快取，滾動刷新最新交易日
+        return (tier, -(sz or 0) - dv1 * 10)
+
+    all_bar_keys = [(s, "stocks") for s in all_stock_bar_cands] + [(s, "etf") for s in all_etf_bar_cands]
+    recent_cutoff = (TODAY - dt.timedelta(days=14)).isoformat()
+    bar_queue = []
+    skipped_fresh = 0
+    for k in all_bar_keys:
+        sym = k[0]
+        cached = bars_cache.get(sym)
+        if cached and cached[-1][0] >= latest_td:
+            skipped_fresh += 1
+            continue
+        if not cached and miss_cache.get(sym, "") >= miss_cutoff:
+            continue
+        days_back = 20 if (cached and len(cached) >= 25 and cached[-1][0] >= recent_cutoff) else 70
+        bar_queue.append((sym, k[1], days_back))
+    bar_queue.sort(key=bar_prio)
+    log(f"30 日行情待抓取：{len(bar_queue)} 檔（已最新跳過 {skipped_fresh} 檔）")
+
+    bars_res = run_parallel("Nasdaq 30 日行情", lambda k: fetch_bars(k[0], k[1], k[2]), bar_queue, workers=16,
                             budget_sec=time_left() * 0.72)
+    updated_bars = 0
+    for k, fresh in bars_res.items():
+        sym = k[0]
+        if fresh:
+            bars_cache[sym] = merge_bars(bars_cache.get(sym), fresh)
+            miss_cache.pop(sym, None)
+            updated_bars += 1
+        elif not bars_cache.get(sym):
+            miss_cache[sym] = TODAY.isoformat()
+    save_json(miss_cache_path, miss_cache, compact=True)
+    log(f"30 日行情更新完成：本次刷新 {updated_bars} 檔，累計快取 {len(bars_cache)} 檔")
 
     # ---- 精準首個交易日（缺 IPO 日且上市年份較近者）----
     lst_cache_path = os.path.join(CACHE_DIR, "listing_dates.json")
@@ -801,8 +933,7 @@ def main() -> int:
     rs_cutoff = (TODAY - dt.timedelta(days=730)).isoformat()
     bars_out = {}
     for sym, it in universe.items():
-        key = (sym, "etf" if it["t"] == "etf" else "stocks")
-        bars = bars_res.get(key)
+        bars = bars_cache.get(sym)
         if bars:
             dvs = [b[4] * b[5] for b in bars]
             it["dv"] = round(sum(dvs) / len(dvs))
@@ -884,7 +1015,7 @@ def main() -> int:
         "sources": [
             {"name": "Nasdaq Trader 證券目錄", "use": "交易所、ETF 標記、測試股、Nasdaq 財務狀態", "url": "https://www.nasdaqtrader.com/trader.aspx?id=symboldirdefs"},
             {"name": "Nasdaq Screener API", "use": "全量股票市值、價格、IPO 年份、產業", "url": "https://www.nasdaq.com/market-activity/stocks/screener"},
-            {"name": "Nasdaq 歷史行情 API", "use": "近 30 交易日真實 OHLCV（計算每日成交額與 30 日均額）、首個交易日", "url": "https://www.nasdaq.com/market-activity/quotes/historical"},
+            {"name": "Nasdaq 歷史行情 API", "use": "全量普通股／ADR 與 ETF 近 30 交易日真實 OHLCV（A–Z 分片與增量滾動更新）、首個交易日", "url": "https://www.nasdaq.com/market-activity/quotes/historical"},
             {"name": "SEC EDGAR", "use": "CIK、近 12 個月 8-K（1.03 / 3.01 / 4.01 / 4.02）、SIC", "url": "https://www.sec.gov/edgar/search/"},
             {"name": "Nasdaq 拆股日曆", "use": "近期拆股與反向拆股（每日累積）", "url": "https://www.nasdaq.com/market-activity/stock-splits"},
             {"name": "StockAnalysis 個股／ETF 頁面", "use": "個股精準 IPO 日、最近一次拆股；單檔 ETF 成立日與 AUM 補缺", "url": "https://stockanalysis.com/"},
@@ -893,7 +1024,7 @@ def main() -> int:
         ],
     }
     save_json(os.path.join(DATA_DIR, "universe.json"), {"meta": meta, "items": items})
-    save_json(os.path.join(DATA_DIR, "bars.json"), {"asOf": as_of, "bars": bars_out})
+    save_bars_sharded(bars_out, as_of)
     log(f"✅ 完成：{meta['counts']}，資料日期 {as_of}，總耗時 {time.time() - START_TS:.0f}s")
     return 0
 

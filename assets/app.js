@@ -104,6 +104,8 @@
     items: [],
     barsCache: null,
     barsPromise: null,
+    barShards: {},
+    barShardPromises: {},
     preset: 'growth',
     params: { ...PRESETS.growth },
     customSchemes: [],
@@ -1166,15 +1168,50 @@
   // =========================================================================
   // 7. 標的詳情抽屜 + 真實 K 線
   // =========================================================================
-  async function loadBars() {
+  function barShardKey(sym) {
+    const ch = String(sym || '').charAt(0).toUpperCase();
+    return /^[A-Z]$/.test(ch) ? ch : 'OTHER';
+  }
+
+  function getCachedBars(sym) {
+    if (!sym) return null;
+    const shard = barShardKey(sym);
+    if (state.barShards[shard] && sym in state.barShards[shard]) return state.barShards[shard][sym];
+    if (state.barsCache && sym in state.barsCache) return state.barsCache[sym];
+    return null;
+  }
+
+  async function loadBarsLegacy() {
     if (state.barsCache) return state.barsCache;
     if (!state.barsPromise) {
-      state.barsPromise = fetch('data/bars.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : { bars: {} }).then((j) => {
-        state.barsCache = j.bars || {};
-        return state.barsCache;
-      }).catch(() => ({}));
+      state.barsPromise = fetch('data/bars.json', { cache: 'no-cache' })
+        .then((r) => (r.ok ? r.json() : { bars: {} }))
+        .then((j) => {
+          state.barsCache = j.bars || {};
+          return state.barsCache;
+        })
+        .catch(() => ({}));
     }
     return state.barsPromise;
+  }
+
+  async function loadBarsFor(sym) {
+    const shard = barShardKey(sym);
+    if (state.barShards[shard]) return state.barShards[shard][sym] || null;
+    if (!state.barShardPromises[shard]) {
+      state.barShardPromises[shard] = fetch(`data/bars/${shard}.json`, { cache: 'no-cache' })
+        .then((r) => {
+          if (!r.ok) throw new Error('shard_missing');
+          return r.json();
+        })
+        .then((j) => {
+          state.barShards[shard] = j.bars || {};
+          return state.barShards[shard];
+        })
+        .catch(() => loadBarsLegacy());
+    }
+    const map = await state.barShardPromises[shard];
+    return (map && map[sym]) || null;
   }
 
   function buildAiReviewGuide(e) {
@@ -1403,11 +1440,10 @@
     const dailyBox = $('#d-daily-dv');
     dailyBox.classList.add('hidden');
     dailyBox.innerHTML = '';
-    loadBars().then((all) => {
+    loadBarsFor(sym).then((bars) => {
       if (state.drawerSym !== sym) return;
-      const bars = all[sym];
       if (!bars || bars.length < 2) {
-        $('#d-chart').innerHTML = '<div class="h-full grid place-items-center text-xs text-slate-400">此標的未納入 30 日日線（屬預篩門檻以下）</div>';
+        $('#d-chart').innerHTML = '<div class="h-full grid place-items-center text-xs text-slate-400">此標的暫無 30 日真實日線資料（如權證／優先股或剛掛牌標的）</div>';
         return;
       }
       renderCandleChart(bars);
@@ -2563,8 +2599,9 @@
       const dark = document.documentElement.classList.toggle('dark');
       try { localStorage.setItem('nora_theme', dark ? 'dark' : 'light'); } catch {}
       if (state.nav === 'excl') renderExclusions();
-      if (state.drawerSym && state.barsCache && state.barsCache[state.drawerSym]?.length >= 2) {
-        renderCandleChart(state.barsCache[state.drawerSym]);
+      const cachedBars = getCachedBars(state.drawerSym);
+      if (cachedBars && cachedBars.length >= 2) {
+        renderCandleChart(cachedBars);
       }
     });
     $('#btn-export').addEventListener('click', exportExcel);

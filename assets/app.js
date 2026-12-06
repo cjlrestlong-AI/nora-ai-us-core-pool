@@ -1354,7 +1354,9 @@
 
     $('#d-symbol').textContent = sym;
     const dTags = [
-      badgeHtml(e.decision),
+      e.deduped
+        ? `<span class="badge bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/60">多類別去重 · 折疊至 ${esc(e.dedupedInto || '')}</span>`
+        : badgeHtml(e.decision),
       overrideTagHtml(e),
       it.t === 'etf' ? '<span class="tag tag-etf">ETF</span>' : (it.st === 'adr' ? '<span class="tag tag-adr">ADR</span>' : '<span class="tag tag-muted">個股</span>'),
       e.isHot ? `<span class="tag tag-hot" title="${esc(it.hotSrc?.length ? `熱度來源：${it.hotSrc.join(' · ')}` : '熱門標的')}">${HOT_ICO}熱門</span>` : '',
@@ -1379,7 +1381,14 @@
     $('#d-star').innerHTML = `<svg viewBox="0 0 24 24" class="w-5 h-5 ${e.held ? 'text-amber-500' : ''}" fill="${e.held ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"/></svg>`;
 
     // 結論條 + 人工覆核放行／撤銷操作
-    if (e.manualOverride) {
+    if (e.deduped) {
+      const decLbl = { admit: '符合准入', review: '待覆核', reject: '已剔除', exit: 'no buy、可賣出' }[e.decision] || e.decision;
+      $('#d-verdict').innerHTML = `
+        <div class="rounded-2xl px-4 py-3 text-sm leading-relaxed bg-indigo-50 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 border border-indigo-200/70 dark:border-indigo-800/60">
+          <strong>多類別去重折疊（目前未獨立計入核心交易池）</strong>
+          <div class="text-xs opacity-90 mt-1">此標的單獨評分結果為「${esc(decLbl)}」，但因與同公司主力股種 <button type="button" data-open="${esc(e.dedupedInto || '')}" class="font-semibold underline underline-offset-2 hover:text-brand">${esc(e.dedupedInto || '')}</button> 屬同一 SEC CIK 且成交額較低，已由「同公司多類別股自動去重」折疊以避免同一家公司重複上榜。如需同時保留兩者，可至 <button type="button" data-jump-param="dedupe" class="font-semibold underline underline-offset-2">調整門檻</button> 關閉去重。</div>
+        </div>`;
+    } else if (e.manualOverride) {
       const isRej = e.manualOverride.autoDecision === 'reject';
       const origLbl = isRej ? '已剔除' : '待覆核';
       const origDet = e.manualOverride.autoSummary ? `（${e.manualOverride.autoSummary}）` : '';

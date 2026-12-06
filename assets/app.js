@@ -612,9 +612,19 @@
         if (arr.length <= 1) continue;
         arr.sort((a, b) => (b.it.dv || 0) - (a.it.dv || 0));
         for (let i = 1; i < arr.length; i++) {
-          arr[i].deduped = true;
-          arr[i].dedupedInto = arr[0].it.s;
-          arr[i].dedupedPrimaryDv = arr[0].it.dv || 0;
+          const sec = arr[i];
+          sec.isSecondaryClass = true;
+          sec.dedupedInto = arr[0].it.s;
+          sec.dedupedPrimaryDv = arr[0].it.dv || 0;
+          const ma = state.manualAdmits[sec.it.s];
+          if (ma) {
+            sec.deduped = false;
+            sec.manualOverride = { ...ma, autoDecision: 'dedupe', autoSummary: `多類別去重（原折疊至 ${arr[0].it.s}）` };
+            sec.decision = 'admit';
+            sec.summary = `原多類別去重（折疊至 ${arr[0].it.s}），已人工覆核納入`;
+          } else {
+            sec.deduped = true;
+          }
         }
       }
     }
@@ -1392,13 +1402,16 @@
     if (e.deduped) {
       const decLbl = { admit: '符合准入', review: '待覆核', reject: '已剔除', exit: 'no buy、可賣出' }[e.decision] || e.decision;
       $('#d-verdict').innerHTML = `
-        <div class="rounded-2xl px-4 py-3 text-sm leading-relaxed bg-indigo-50 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 border border-indigo-200/70 dark:border-indigo-800/60">
-          <strong>多類別去重折疊（目前未獨立計入核心交易池）</strong>
-          <div class="text-xs opacity-90 mt-1">此標的單獨評分結果為「${esc(decLbl)}」，但因與同公司主力股種 <button type="button" data-open="${esc(e.dedupedInto || '')}" class="font-semibold underline underline-offset-2 hover:text-brand">${esc(e.dedupedInto || '')}</button> 屬同一 SEC CIK 且成交額較低，已由「同公司多類別股自動去重」折疊以避免同一家公司重複上榜。如需同時保留兩者，可至 <button type="button" data-jump-param="dedupe" class="font-semibold underline underline-offset-2">調整門檻</button> 關閉去重。</div>
+        <div class="rounded-2xl px-4 py-3 text-sm leading-relaxed bg-indigo-50 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 border border-indigo-200/70 dark:border-indigo-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <strong>多類別去重折疊（目前未獨立計入核心交易池）</strong>
+            <div class="text-xs opacity-90 mt-1">此標的單獨評分結果為「${esc(decLbl)}」，因與同公司主力股種 <button type="button" data-open="${esc(e.dedupedInto || '')}" class="font-semibold underline underline-offset-2 hover:text-brand">${esc(e.dedupedInto || '')}</button> 屬同一 SEC CIK 且成交額較低而折疊。</div>
+          </div>
+          <button type="button" data-manual-admit="${esc(sym)}" class="btn-primary text-xs shrink-0">人工覆核納入</button>
         </div>`;
     } else if (e.manualOverride) {
       const isRej = e.manualOverride.autoDecision === 'reject';
-      const origLbl = isRej ? '已剔除' : '待覆核';
+      const origLbl = e.manualOverride.autoDecision === 'dedupe' ? '多類別去重' : (isRej ? '已剔除' : '待覆核');
       const origDet = e.manualOverride.autoSummary ? `（${e.manualOverride.autoSummary}）` : '';
       $('#d-verdict').innerHTML = `
         <div class="rounded-2xl px-4 py-3 text-sm leading-relaxed bg-indigo-50 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 border border-indigo-200/70 dark:border-indigo-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2158,7 +2171,7 @@
 
   function renderDedupeModal(qRaw = '') {
     const all = state.evals
-      .filter((e) => e.deduped)
+      .filter((e) => e.isSecondaryClass)
       .sort((a, b) => (b.dedupedPrimaryDv || 0) - (a.dedupedPrimaryDv || 0));
     const q = normQ((qRaw || '').trim());
     const list = q
@@ -2170,33 +2183,40 @@
         )
       : all;
     dedupeFilteredCache = list;
+    const foldedCnt = all.filter((e) => e.deduped).length;
+    const manualCnt = all.length - foldedCnt;
 
     if ($('#dedupe-badge')) {
       $('#dedupe-badge').textContent = state.params.dedupe
-        ? `共 ${all.length.toLocaleString()} 檔（顯示 ${list.length.toLocaleString()} 檔）`
+        ? `折疊 ${foldedCnt} 檔${manualCnt ? ` · 已人工納入 ${manualCnt} 檔` : ''}（共 ${all.length} 檔）`
         : '目前已關閉自動去重（0 檔）';
     }
     const tbody = $('#dedupe-tbody');
     if (!tbody) return;
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">${state.params.dedupe ? '查無符合條件的去重標的' : '目前方案已關閉「同公司多類別股自動去重」，無折疊標的'}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">${state.params.dedupe ? '查無符合條件的去重標的' : '目前方案已關閉「同公司多類別股自動去重」，無折疊標的'}</td></tr>`;
       return;
     }
     tbody.innerHTML = list.map((e) => {
       const it = e.it;
+      const admitted = !e.deduped;
+      const actBtn = admitted
+        ? `<button type="button" data-manual-revoke="${esc(it.s)}" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60 transition-colors" title="點擊撤銷，恢復折疊去重">✓ 已納入 · 撤銷</button>`
+        : `<button type="button" data-manual-admit="${esc(it.s)}" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#121317] text-white hover:bg-slate-800 dark:bg-white dark:text-[#121317] dark:hover:bg-slate-200 transition-colors">人工覆核納入</button>`;
       return `<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
         <td class="py-2 px-3 font-semibold tabular-nums">
           <button type="button" data-open="${esc(it.s)}" class="text-indigo-700 dark:text-indigo-400 hover:underline">${esc(it.s)}</button>
         </td>
         <td class="py-2 px-3 text-slate-700 dark:text-slate-200">
-          <div class="truncate max-w-[240px]" title="${esc(it.fn || it.n || it.s)}">${esc(it.n || it.s)}</div>
-          ${it.cn ? `<div class="text-[11px] text-slate-400 truncate max-w-[240px]">${esc(it.cn)}</div>` : ''}
+          <div class="truncate max-w-[210px]" title="${esc(it.fn || it.n || it.s)}">${esc(it.n || it.s)}</div>
+          ${it.cn ? `<div class="text-[11px] text-slate-400 truncate max-w-[210px]">${esc(it.cn)}</div>` : ''}
         </td>
         <td class="py-2 px-3 text-right tabular-nums text-slate-500 dark:text-slate-400">${fmtDv(it.dv)}</td>
         <td class="py-2 px-3 font-semibold tabular-nums">
           <button type="button" data-open="${esc(e.dedupedInto || '')}" class="text-emerald-700 dark:text-emerald-400 hover:underline">${esc(e.dedupedInto || '—')}</button>
         </td>
         <td class="py-2 px-3 text-right tabular-nums font-medium text-slate-800 dark:text-slate-100">${fmtDv(e.dedupedPrimaryDv)}</td>
+        <td class="py-2 px-3 text-right whitespace-nowrap">${actBtn}</td>
       </tr>`;
     }).join('');
   }
@@ -3271,6 +3291,9 @@
     state.evalCache.clear();
     saveLocal();
     recompute();
+    if ($('#dedupe-modal') && !$('#dedupe-modal').classList.contains('hidden')) {
+      renderDedupeModal($('#dedupe-search')?.value || '');
+    }
   }
 
   let changelogCache = null;

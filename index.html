@@ -907,7 +907,7 @@
       </div>
       <div class="px-5 py-3 border-b border-slate-200/70 dark:border-white/10 flex flex-wrap items-center gap-2.5 shrink-0">
         <div class="seg text-xs" id="drill-mode-seg">
-          <button type="button" data-drill-mode="sole" class="active">只差這條 <span id="drill-sole-cnt" class="ml-0.5 tabular-nums opacity-75"></span></button>
+          <button type="button" data-drill-mode="sole" class="active">只差這條（超<span data-dyn-param="warnBandPct">5%</span>緩衝帶） <span id="drill-sole-cnt" class="ml-0.5 tabular-nums opacity-75"></span></button>
           <button type="button" data-drill-mode="hits">全部命中 <span id="drill-hits-cnt" class="ml-0.5 tabular-nums opacity-75"></span></button>
         </div>
         <div class="relative flex-1 min-w-[180px]">
@@ -976,6 +976,6 @@
     </div>
   </div>
 
-  <script src="assets/app.js?v=20261206n"></script>
+  <script src="assets/app.js?v=20261206o"></script>
 </body>
 </html>

@@ -1983,7 +1983,12 @@
           .join('');
         return `<span class="text-slate-400">無</span>${hitLinks ? `<span class="text-[11px] text-slate-400 ml-1">（命中例：${hitLinks}）</span>` : ''}`;
       };
-      $(tableId).innerHTML = `<table class="w-full text-xs"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500"><th class="py-2 text-left">排除原因</th><th class="py-2 text-right">命中</th><th class="py-2 text-right">只差這條</th><th class="py-2 pl-3 text-left">只差這條代表</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">${rows.map((r) => `<tr><td class="py-2 font-medium">${esc(r.label)}</td><td class="py-2 text-right tabular-nums"><button type="button" data-excl-drill="1" data-drill-asset="${asset}" data-drill-label="${esc(r.label)}" data-drill-mode="hits" title="點擊查看全部 ${r.hits.toLocaleString()} 檔命中標的" class="hover:text-brand underline decoration-dotted underline-offset-2 transition-colors">${r.hits.toLocaleString()}</button></td><td class="py-2 text-right font-semibold tabular-nums">${r.sole > 0 ? `<button type="button" data-excl-drill="1" data-drill-asset="${asset}" data-drill-label="${esc(r.label)}" data-drill-mode="sole" title="點擊查看全部 ${r.sole.toLocaleString()} 檔只差這條的標的" class="text-amber-600 dark:text-amber-400 hover:underline underline-offset-2">${r.sole.toLocaleString()}</button>` : '<span class="text-slate-300 dark:text-slate-700 font-normal">0</span>'}</td><td class="py-2 pl-3">${renderSampleCell(r)}</td></tr>`).join('')}</tbody></table>`;
+      const wb = state.params.warnBandPct || 0;
+      const soleHdr = wb > 0
+        ? `只差這條<span class="block text-[10px] font-normal text-slate-400">超${wb}%緩衝帶</span>`
+        : '只差這條';
+      const soleLegend = wb > 0 ? `只差這條（超 ${wb}% 緩衝帶）` : '只差這條';
+      $(tableId).innerHTML = `<table class="w-full text-xs"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500"><th class="py-2 text-left">排除原因</th><th class="py-2 text-right">命中</th><th class="py-2 text-right leading-tight">${soleHdr}</th><th class="py-2 pl-3 text-left">只差這條代表</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">${rows.map((r) => `<tr><td class="py-2 font-medium">${esc(r.label)}</td><td class="py-2 text-right tabular-nums"><button type="button" data-excl-drill="1" data-drill-asset="${asset}" data-drill-label="${esc(r.label)}" data-drill-mode="hits" title="點擊查看全部 ${r.hits.toLocaleString()} 檔命中標的" class="hover:text-brand underline decoration-dotted underline-offset-2 transition-colors">${r.hits.toLocaleString()}</button></td><td class="py-2 text-right font-semibold tabular-nums">${r.sole > 0 ? `<button type="button" data-excl-drill="1" data-drill-asset="${asset}" data-drill-label="${esc(r.label)}" data-drill-mode="sole" title="點擊查看全部 ${r.sole.toLocaleString()} 檔${soleLegend}的標的" class="text-amber-600 dark:text-amber-400 hover:underline underline-offset-2">${r.sole.toLocaleString()}</button>` : '<span class="text-slate-300 dark:text-slate-700 font-normal">0</span>'}</td><td class="py-2 pl-3">${renderSampleCell(r)}</td></tr>`).join('')}</tbody></table>`;
 
       if (typeof Chart !== 'undefined') {
         if (state.charts[chartId]) state.charts[chartId].destroy();
@@ -1994,7 +1999,7 @@
             labels: rows.map((r) => r.label),
             datasets: [
               { label: '命中總數', data: rows.map((r) => r.hits), backgroundColor: asset === 'stock' ? '#1a73e8' : '#7c4dff', borderRadius: 6 },
-              { label: '只差這條', data: rows.map((r) => r.sole), backgroundColor: '#f59e0b', borderRadius: 6 },
+              { label: soleLegend, data: rows.map((r) => r.sole), backgroundColor: '#f59e0b', borderRadius: 6 },
             ],
           },
           options: {
@@ -2041,9 +2046,11 @@
       .filter((e) => e.allFails.some((f) => f.label === d.label))
       .sort((a, b) => (b.it.dv || 0) - (a.it.dv || 0));
     const allSole = allHits.filter((e) => e.allFails.length === 1);
+    const wb = state.params.warnBandPct || 0;
+    const soleLabel = wb > 0 ? `只差這條（超 ${wb}% 緩衝帶）` : '只差這條';
 
     $('#drill-title').textContent = `${d.asset === 'etf' ? 'ETF' : '股票'} · ${d.label}`;
-    $('#drill-badge').textContent = d.mode === 'sole' ? `只差這條 · ${allSole.length.toLocaleString()} 檔` : `全部命中 · ${allHits.length.toLocaleString()} 檔`;
+    $('#drill-badge').textContent = d.mode === 'sole' ? `${soleLabel} · ${allSole.length.toLocaleString()} 檔` : `全部命中 · ${allHits.length.toLocaleString()} 檔`;
     $('#drill-sole-cnt').textContent = `(${allSole.length.toLocaleString()})`;
     $('#drill-hits-cnt').textContent = `(${allHits.length.toLocaleString()})`;
     $('#drill-size-hdr').textContent = d.asset === 'etf' ? 'AUM 規模' : '市值';

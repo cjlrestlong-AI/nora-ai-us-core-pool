@@ -464,9 +464,11 @@
         rules.push({ id, name, status: 'warn', detail: `${fmtV(val)} 低於門檻 ${minTxt}（差 ${diffPct}%，在 ${p.warnBandPct}% 緩衝帶內，進待覆核）` });
         return;
       }
-      const obj = { id, label: `${name}不足`, detail: `${fmtV(val)} < 門檻 ${minTxt}`, soft: isSoft };
+      const diffPct = minVal > 0 ? (((minVal - val) / minVal) * 100).toFixed(1) : null;
+      const beyondNote = (p.warnBandPct > 0 && diffPct != null) ? `（差 ${diffPct}%，已超 ${p.warnBandPct}% 緩衝帶）` : '';
+      const obj = { id, label: `${name}不足`, detail: `${fmtV(val)} < 門檻 ${minTxt}${beyondNote}`, soft: isSoft };
       softFails.push(obj);
-      rules.push({ id, name, status: 'fail', soft: isSoft, detail: `${fmtV(val)} < 門檻 ${minTxt}` });
+      rules.push({ id, name, status: 'fail', soft: isSoft, detail: `${fmtV(val)} < 門檻 ${minTxt}${beyondNote}` });
     }
 
     // 市值 / AUM（軟）
@@ -752,7 +754,10 @@
     $('#kpi-admit').textContent = admit.length.toLocaleString();
     $('#kpi-admit-sub').textContent = `股票 ${admitStocks.length.toLocaleString()}（含中概股 ${admitCn}）／ ETF ${admit.filter((e) => e.it.t === 'etf').length.toLocaleString()}`;
     $('#kpi-review').textContent = review.length.toLocaleString();
-    $('#kpi-review-sub').textContent = `${rescuedCnt ? `熱門豁免 ${rescuedCnt}` : '臨界或待補資料'} · 含中概股 ${reviewCn}`;
+    const otherReviewCnt = review.length - rescuedCnt;
+    $('#kpi-review-sub').textContent = rescuedCnt
+      ? `臨界／待補 ${otherReviewCnt} · 熱門豁免 ${rescuedCnt}`
+      : `臨界／待補 ${otherReviewCnt} · 含中概股 ${reviewCn}`;
     $('#kpi-hot').textContent = hotIn.length.toLocaleString();
     $('#kpi-hot-sub').textContent = `共 ${active.filter((e) => e.isHot).length} 檔熱門保留（含中概股 ${hotCn}）`;
     $('#kpi-reject').textContent = reject.length.toLocaleString();

@@ -114,7 +114,7 @@
     recalcBusy: false,
     evals: [],
     filtered: [],
-    filters: { q: '', asset: 'all', status: 'pool', hotOnly: false, mineOnly: false, cnOnly: false, sort: 'dv', sortDir: 'desc', page: 1, pageSize: 50 },
+    filters: { q: '', asset: 'all', status: 'pool', hotOnly: false, mineOnly: false, cnOnly: false, manualOnly: false, sort: 'dv', sortDir: 'desc', page: 1, pageSize: 50 },
     hotFiltered: [],
     hotFilters: { q: '', asset: 'all', status: 'all', sort: 'dv', sortDir: 'desc', page: 1, pageSize: 50 },
     vaFiltered: [],
@@ -798,6 +798,11 @@
     if (f.hotOnly) out = out.filter((e) => e.isHot);
     if (f.mineOnly) out = out.filter((e) => e.held);
     if (f.cnOnly) out = out.filter((e) => e.isCn);
+    if (f.manualOnly) out = out.filter((e) => Boolean(e.manualOverride));
+    const manualTotal = active.filter((e) => Boolean(e.manualOverride)).length;
+    if ($('#chip-manual')) {
+      $('#chip-manual').textContent = manualTotal ? `✓ 人工覆核納入 (${manualTotal})` : '✓ 人工覆核納入';
+    }
     if (q) {
       const qn = normQ(q);
       const secTypeTxt = { warrant: 'warrant 权证', preferred: 'preferred 特别股 优先股', unit: 'unit 单位股', notes: 'notes 债券 票据', right: 'rights 供股权' };
@@ -868,6 +873,7 @@
     $('#chip-hot').classList.toggle('active', f.hotOnly);
     $('#chip-mine').classList.toggle('active', f.mineOnly);
     $('#chip-cn').classList.toggle('active', f.cnOnly);
+    $('#chip-manual')?.classList.toggle('active', f.manualOnly);
     $$('[data-kpi]').forEach((b) => {
       const k = b.dataset.kpi;
       const on = (k === 'hot' && f.hotOnly && f.status === 'pool') || (!f.hotOnly && k === f.status);
@@ -3101,6 +3107,13 @@
     $('#chip-cn').addEventListener('click', () => {
       state.filters.cnOnly = !state.filters.cnOnly; state.filters.page = 1; applyFilters(); renderList();
     });
+    $('#chip-manual')?.addEventListener('click', () => {
+      state.filters.manualOnly = !state.filters.manualOnly;
+      if (state.filters.manualOnly && (state.filters.status === 'review' || state.filters.status === 'reject')) {
+        state.filters.status = 'pool';
+      }
+      state.filters.page = 1; applyFilters(); renderList();
+    });
     $$('[data-kpi]').forEach((b) => b.addEventListener('click', () => {
       const k = b.dataset.kpi;
       if (k === 'dedupe') { openDedupeModal(); return; }
@@ -3123,7 +3136,7 @@
       navigator.clipboard?.writeText(syms).then(() => toast(`已複製 ${dedupeFilteredCache.length} 檔去重次要股種代碼`));
     });
     $('#btn-empty-reset').addEventListener('click', () => {
-      state.filters = { ...state.filters, q: '', asset: 'all', status: 'pool', hotOnly: false, mineOnly: false, cnOnly: false, page: 1 };
+      state.filters = { ...state.filters, q: '', asset: 'all', status: 'pool', hotOnly: false, mineOnly: false, cnOnly: false, manualOnly: false, page: 1 };
       $('#search').value = '';
       applyFilters(); renderList();
     });

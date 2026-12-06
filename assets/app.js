@@ -121,6 +121,7 @@
     vaFilters: { q: '', asset: 'all', sort: 'dv', sortDir: 'desc', page: 1, pageSize: 50 },
     specFiltered: [],
     specFilters: { type: 'all', ex: 'all', q: '', page: 1, pageSize: 50 },
+    exclDrill: { asset: 'stock', label: '', mode: 'sole', q: '', page: 1, pageSize: 50, filtered: [] },
     holdings: new Set(),
     notes: {},
     manualAdmits: {},
@@ -1976,7 +1977,7 @@
           .join('');
         return `<span class="text-slate-400">無</span>${hitLinks ? `<span class="text-[11px] text-slate-400 ml-1">（命中例：${hitLinks}）</span>` : ''}`;
       };
-      $(tableId).innerHTML = `<table class="w-full text-xs"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500"><th class="py-2 text-left">排除原因</th><th class="py-2 text-right">命中</th><th class="py-2 text-right">只差這條</th><th class="py-2 pl-3 text-left">只差這條代表</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">${rows.map((r) => `<tr><td class="py-2 font-medium">${esc(r.label)}</td><td class="py-2 text-right tabular-nums">${r.hits.toLocaleString()}</td><td class="py-2 text-right font-semibold tabular-nums text-amber-600 dark:text-amber-400">${r.sole.toLocaleString()}</td><td class="py-2 pl-3">${renderSampleCell(r)}</td></tr>`).join('')}</tbody></table>`;
+      $(tableId).innerHTML = `<table class="w-full text-xs"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500"><th class="py-2 text-left">排除原因</th><th class="py-2 text-right">命中</th><th class="py-2 text-right">只差這條</th><th class="py-2 pl-3 text-left">只差這條代表</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">${rows.map((r) => `<tr><td class="py-2 font-medium">${esc(r.label)}</td><td class="py-2 text-right tabular-nums"><button type="button" data-excl-drill="1" data-drill-asset="${asset}" data-drill-label="${esc(r.label)}" data-drill-mode="hits" title="點擊查看全部 ${r.hits.toLocaleString()} 檔命中標的" class="hover:text-brand underline decoration-dotted underline-offset-2 transition-colors">${r.hits.toLocaleString()}</button></td><td class="py-2 text-right font-semibold tabular-nums">${r.sole > 0 ? `<button type="button" data-excl-drill="1" data-drill-asset="${asset}" data-drill-label="${esc(r.label)}" data-drill-mode="sole" title="點擊查看全部 ${r.sole.toLocaleString()} 檔只差這條的標的" class="text-amber-600 dark:text-amber-400 hover:underline underline-offset-2">${r.sole.toLocaleString()}</button>` : '<span class="text-slate-300 dark:text-slate-700 font-normal">0</span>'}</td><td class="py-2 pl-3">${renderSampleCell(r)}</td></tr>`).join('')}</tbody></table>`;
 
       if (typeof Chart !== 'undefined') {
         if (state.charts[chartId]) state.charts[chartId].destroy();
@@ -2004,16 +2005,90 @@
     build('stock', '#chart-excl-stock', '#excl-stock-table', '#excl-stock-total');
     build('etf', '#chart-excl-etf', '#excl-etf-table', '#excl-etf-total');
 
-    // 只差一條就能入池的高成交標的（若具熱門資格則同步標示火焰圖標）
-    const near = active
-      .filter((e) => e.decision === 'reject' && e.allFails.length === 1 && !e.hardFails.length && (e.it.dv || 0) >= 5e6)
-      .sort((a, b) => (b.it.dv || 0) - (a.it.dv || 0))
-      .slice(0, 20);
-    $('#near-miss').innerHTML = near.length
-      ? near.map((e) => `<button data-open="${esc(e.it.s)}" class="chip hover:border-brand">${e.isHot ? `${HOT_ICO} ` : ''}<strong>${esc(e.it.s)}</strong> · ${esc(e.allFails[0].label)} · ${fmtDv(e.it.dv)}</button>`).join('')
-      : '<span class="text-xs text-slate-400">目前沒有符合的標的</span>';
-
     renderSpecialSecPanel();
+  }
+
+  function openExclDrill(asset, label, mode) {
+    state.exclDrill = { ...state.exclDrill, asset, label, mode, q: '', page: 1 };
+    const input = $('#drill-search');
+    if (input) input.value = '';
+    const modal = $('#excl-drill-modal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    renderExclDrill();
+  }
+
+  function closeExclDrill() {
+    const modal = $('#excl-drill-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  }
+
+  function renderExclDrill() {
+    const d = state.exclDrill;
+    const active = state.evals.filter((e) => !e.deduped && e.it.t === d.asset && (e.decision === 'reject' || e.decision === 'exit'));
+    const allHits = active
+      .filter((e) => e.allFails.some((f) => f.label === d.label))
+      .sort((a, b) => (b.it.dv || 0) - (a.it.dv || 0));
+    const allSole = allHits.filter((e) => e.allFails.length === 1);
+
+    $('#drill-title').textContent = `${d.asset === 'etf' ? 'ETF' : '股票'} · ${d.label}`;
+    $('#drill-badge').textContent = d.mode === 'sole' ? `只差這條 · ${allSole.length.toLocaleString()} 檔` : `全部命中 · ${allHits.length.toLocaleString()} 檔`;
+    $('#drill-sole-cnt').textContent = `(${allSole.length.toLocaleString()})`;
+    $('#drill-hits-cnt').textContent = `(${allHits.length.toLocaleString()})`;
+    $('#drill-size-hdr').textContent = d.asset === 'etf' ? 'AUM 規模' : '市值';
+    $$('[data-drill-mode]').forEach((b) => b.classList.toggle('active', b.dataset.drillMode === d.mode));
+
+    let list = d.mode === 'sole' ? allSole : allHits;
+    const q = (d.q || '').trim().toLowerCase();
+    if (q) {
+      list = list.filter((e) =>
+        e.it.s.toLowerCase().includes(q) ||
+        (e.it.n || '').toLowerCase().includes(q) ||
+        (e.it.cn || '').toLowerCase().includes(q)
+      );
+    }
+    d.filtered = list;
+
+    const total = list.length;
+    const maxPage = Math.max(1, Math.ceil(total / d.pageSize));
+    if (d.page > maxPage) d.page = 1;
+    const start = (d.page - 1) * d.pageSize;
+    const slice = list.slice(start, start + d.pageSize);
+
+    $('#drill-page-info').textContent = total
+      ? `第 ${d.page} / ${maxPage} 頁（每頁 ${d.pageSize} 筆，共 ${total.toLocaleString()} 檔，依 30 日均成交額排序）`
+      : '無符合標的';
+    $('#drill-prev').disabled = d.page <= 1;
+    $('#drill-next').disabled = d.page >= maxPage;
+
+    const tbody = $('#drill-tbody');
+    if (!slice.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-slate-400">此條件下無符合標的</td></tr>';
+      return;
+    }
+    tbody.innerHTML = slice.map((e) => {
+      const it = e.it;
+      const hitFail = e.allFails.find((f) => f.label === d.label);
+      const detailTxt = d.mode === 'sole'
+        ? (hitFail?.detail || hitFail?.label || d.label)
+        : e.allFails.map((f) => f.label).join(' · ');
+      return `<tr data-open="${esc(it.s)}" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 cursor-pointer transition-colors">
+        <td class="py-2 px-3 font-semibold text-brand tabular-nums">${esc(it.s)}</td>
+        <td class="py-2 px-3 text-slate-700 dark:text-slate-200">
+          <div class="truncate max-w-[200px]" title="${esc(it.n || it.s)}">${esc(it.n || it.s)}</div>
+          ${it.cn ? `<div class="text-[11px] text-slate-400 truncate max-w-[200px]">${esc(it.cn)}</div>` : ''}
+        </td>
+        <td class="py-2 px-3 text-right tabular-nums text-slate-700 dark:text-slate-200">${fmtSize(e.sizeUsd)}</td>
+        <td class="py-2 px-3 text-right tabular-nums font-medium text-slate-800 dark:text-slate-100">${fmtDv(it.dv)}</td>
+        <td class="py-2 px-3 text-right tabular-nums text-slate-700 dark:text-slate-200">${it.px ? fmtPrice(it.px) : '—'}</td>
+        <td class="py-2 px-3 text-slate-500 dark:text-slate-400">${esc(detailTxt)}</td>
+      </tr>`;
+    }).join('');
   }
 
   function renderSpecialSecPanel() {
@@ -2749,6 +2824,43 @@
       const syms = state.specFiltered.map((e) => e.it.s).join('\n');
       if (!syms) return toast('沒有可複製的代碼');
       navigator.clipboard?.writeText(syms).then(() => toast(`已複製 ${state.specFiltered.length} 檔特殊結構代碼`));
+    });
+
+    // 排除分析頁：點擊「命中 / 只差這條」數字展開完整標的明細彈窗
+    $('#view-excl')?.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-excl-drill]');
+      if (!btn) return;
+      openExclDrill(btn.dataset.drillAsset, btn.dataset.drillLabel, btn.dataset.drillMode);
+    });
+    $('#btn-close-drill')?.addEventListener('click', closeExclDrill);
+    $('#excl-drill-modal')?.addEventListener('click', (ev) => {
+      if (ev.target === $('#excl-drill-modal')) closeExclDrill();
+    });
+    $$('[data-drill-mode]').forEach((b) => b.addEventListener('click', () => {
+      state.exclDrill.mode = b.dataset.drillMode;
+      state.exclDrill.page = 1;
+      renderExclDrill();
+    }));
+    let drillSearchTimer;
+    $('#drill-search')?.addEventListener('input', (e) => {
+      clearTimeout(drillSearchTimer);
+      drillSearchTimer = setTimeout(() => {
+        state.exclDrill.q = e.target.value;
+        state.exclDrill.page = 1;
+        renderExclDrill();
+      }, 120);
+    });
+    $('#drill-prev')?.addEventListener('click', () => {
+      if (state.exclDrill.page > 1) { state.exclDrill.page--; renderExclDrill(); }
+    });
+    $('#drill-next')?.addEventListener('click', () => {
+      state.exclDrill.page++;
+      renderExclDrill();
+    });
+    $('#drill-copy')?.addEventListener('click', () => {
+      const syms = (state.exclDrill.filtered || []).map((e) => e.it.s).join('\n');
+      if (!syms) return toast('沒有可複製的代碼');
+      navigator.clipboard?.writeText(syms).then(() => toast(`已複製 ${state.exclDrill.filtered.length} 檔代碼`));
     });
 
     let hotSearchTimer;

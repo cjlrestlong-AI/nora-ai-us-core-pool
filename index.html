@@ -511,12 +511,6 @@
           <div id="excl-etf-table"></div>
         </div>
       </div>
-      <div class="card p-5">
-        <h3 class="font-semibold">只差一條就能入池的高成交標的</h3>
-        <p class="text-xs text-slate-500 mt-1 mb-3">30 日均成交額達 $500 萬以上、未觸發硬性剔除、僅被單一門檻擋下的股票與 ETF。</p>
-        <!-- 內部備註：依 30 日均成交額降序取前 20 檔；具 isHot 資格者同步附帶火焰圖標，點擊開啟詳情抽屜 -->
-        <div id="near-miss" class="flex flex-wrap gap-2"></div>
-      </div>
 
       <!-- 第一層特殊證券結構歸類檢索（不另開新頁，整合於排除分析頁） -->
       <div id="special-sec-card" class="card p-5 space-y-4">
@@ -761,7 +755,7 @@
   </main>
 
   <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500">
-    Nora-AI 美股核心交易池篩選器 · 數據僅供參考，不構成投資建議 · <button id="btn-changelog" type="button" class="text-slate-400 hover:text-[#121317] dark:hover:text-white underline decoration-slate-300 dark:decoration-slate-700 underline-offset-4 transition-colors"><span id="footer-ver">v2.3.2</span> 更新日誌</button>
+    Nora-AI 美股核心交易池篩選器 · 數據僅供參考，不構成投資建議 · <button id="btn-changelog" type="button" class="text-slate-400 hover:text-[#121317] dark:hover:text-white underline decoration-slate-300 dark:decoration-slate-700 underline-offset-4 transition-colors"><span id="footer-ver">v2.3.3</span> 更新日誌</button>
   </footer>
 
   <!-- ============ Params Sheet ============ -->
@@ -902,6 +896,52 @@
     </div>
   </div>
 
+  <!-- ============ Exclusion Drilldown Modal (命中 / 只差這條 完整清單) ============ -->
+  <div id="excl-drill-modal" class="fixed inset-0 z-[45] hidden items-center justify-center bg-black/45 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-label="排除原因明細清單">
+    <div class="recalc-card max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden view-enter">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-200/70 dark:border-white/10 shrink-0">
+        <div class="flex items-center gap-2 flex-wrap min-w-0">
+          <h3 id="drill-title" class="text-sm font-semibold tracking-tight">排除明細</h3>
+          <span id="drill-badge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"></span>
+        </div>
+        <button id="btn-close-drill" type="button" class="btn-icon shrink-0" aria-label="關閉"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="px-5 py-3 border-b border-slate-200/70 dark:border-white/10 flex flex-wrap items-center gap-2.5 shrink-0">
+        <div class="seg text-xs" id="drill-mode-seg">
+          <button type="button" data-drill-mode="sole" class="active">只差這條 <span id="drill-sole-cnt" class="ml-0.5 tabular-nums opacity-75"></span></button>
+          <button type="button" data-drill-mode="hits">全部命中 <span id="drill-hits-cnt" class="ml-0.5 tabular-nums opacity-75"></span></button>
+        </div>
+        <div class="relative flex-1 min-w-[180px]">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="drill-search" type="search" placeholder="搜尋代碼或名稱…" class="w-full pl-9 pr-3 py-1.5 rounded-full text-xs bg-[#f8f9fb] dark:bg-[#181a22] border border-[#e5e7eb] dark:border-[#242731] focus:outline-none focus:border-[#121317] dark:focus:border-white transition-colors" />
+        </div>
+        <button id="drill-copy" type="button" class="btn-ghost text-xs px-3 py-1.5 shrink-0">複製代碼</button>
+      </div>
+      <div class="flex-1 overflow-y-auto">
+        <table class="w-full text-xs">
+          <thead class="sticky top-0 bg-slate-50/95 dark:bg-[#13151d]/95 backdrop-blur text-slate-500 border-b border-slate-200/80 dark:border-slate-800">
+            <tr>
+              <th class="py-2 px-3 text-left font-medium w-24">代碼</th>
+              <th class="py-2 px-3 text-left font-medium">名稱</th>
+              <th class="py-2 px-3 text-right font-medium w-24" id="drill-size-hdr">市值</th>
+              <th class="py-2 px-3 text-right font-medium w-28">30 日均成交額</th>
+              <th class="py-2 px-3 text-right font-medium w-20">最新價</th>
+              <th class="py-2 px-3 text-left font-medium">未通過明細</th>
+            </tr>
+          </thead>
+          <tbody id="drill-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
+        </table>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs text-slate-500 shrink-0">
+        <span id="drill-page-info"></span>
+        <div class="flex items-center gap-1.5">
+          <button id="drill-prev" type="button" class="btn-ghost text-xs px-3 py-1">上一頁</button>
+          <button id="drill-next" type="button" class="btn-ghost text-xs px-3 py-1">下一頁</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ============ Version Changelog Timeline Modal ============ -->
   <div id="changelog-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/45 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-label="版本說明與更新時間軸">
     <div class="recalc-card max-w-xl w-full max-h-[82vh] flex flex-col overflow-hidden view-enter">
@@ -910,7 +950,7 @@
           <img src="assets/img/logo-mark-black-32.png?v=20261206g" alt="" class="w-4 h-4 object-contain dark:hidden" />
           <img src="assets/img/logo-mark-32.png?v=20261206g" alt="" class="w-4 h-4 object-contain hidden dark:block" />
           <h3 class="text-sm font-semibold tracking-tight">版本說明與演進時間軸</h3>
-          <span id="changelog-cur" class="px-2 py-0.5 rounded-full bg-[#f4f5f7] dark:bg-[#1a1d26] text-[11px] font-medium text-[#5f6368] dark:text-slate-300">v2.3.2</span>
+          <span id="changelog-cur" class="px-2 py-0.5 rounded-full bg-[#f4f5f7] dark:bg-[#1a1d26] text-[11px] font-medium text-[#5f6368] dark:text-slate-300">v2.3.3</span>
         </div>
         <button id="btn-close-changelog" type="button" class="btn-icon" aria-label="關閉"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
@@ -937,6 +977,6 @@
     </div>
   </div>
 
-  <script src="assets/app.js?v=20261206j"></script>
+  <script src="assets/app.js?v=20261206k"></script>
 </body>
 </html>

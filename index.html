@@ -496,7 +496,7 @@
     <section id="view-excl" class="hidden space-y-5">
       <div class="card p-5">
         <h2 class="text-lg font-bold">標的為什麼被剔除？</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">本頁僅統計<strong>「已剔除」</strong>標的（低於量化門檻超過 <button type="button" data-jump-param="warnBandPct" class="param-link param-link-amber" title="點擊調整緩衝預警帶比例"><span data-dyn-param="warnBandPct">5%</span></button> 緩衝預警帶，或觸發硬性紅線；差額在緩衝帶內者歸入「待覆核」，不列於此）。「命中」＝觸發該條總檔數；「只差這條」＝其餘條件全過、唯獨該條超標被剔除（點擊數字可查完整清單）。</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">本頁僅統計<strong>「已剔除」</strong>標的（低於量化門檻逾 <button type="button" data-jump-param="warnBandPct" class="param-link param-link-amber" title="點擊調整緩衝預警帶比例"><span data-dyn-param="warnBandPct">5%</span></button> 緩衝預警帶，或觸發硬性紅線；差額在緩衝帶內者歸入「待覆核」，不列於此）。「命中」＝觸發該條規則的總檔數；「只差這條」＝其餘條件全過、唯獨該條未達標（低於門檻逾緩衝帶）或觸發單一硬性紅線而被剔除（點擊數字可查完整清單）。</p>
       </div>
       <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <div class="card p-5 space-y-4">

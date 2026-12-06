@@ -6,7 +6,8 @@
       "date": "2026-12-06",
       "title": "修復指數撞名 ETF（DJIA／VFLO／VTEC 等）0 成交額問題",
       "items": [
-        "修復：Nasdaq 官方歷史行情 API 在 ETF 與指數代碼撞名時（如 DJIA、VFLO、VTEC、VTEI、VTES、VTEL、GFLW、CHIP、ARMY、HALX 共 10 檔）誤回傳 0 成交量指數點位的上游異常；新增 Yahoo Finance 真實 ETF 日線自動備援並已完成 10 檔全數即時修復"
+        "修復：Nasdaq 官方歷史行情 API 在 ETF 與指數代碼撞名時（如 DJIA、VFLO、VTEC、VTEI、VTES、VTEL、GFLW、CHIP、ARMY、HALX 共 10 檔）誤回傳 0 成交量指數點位的上游異常；新增 Yahoo Finance 真實 ETF 日線自動備援並已完成 10 檔全數即時修復",
+        "修復：交易月曆 A 股官方來源連結原先指向失效的 szse.cn 頁面（404），改為經實測可正常開啟的上海證券交易所官方「休市安排」專頁（sse.com.cn）"
       ]
     },
     {

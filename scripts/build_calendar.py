@@ -235,7 +235,7 @@ def main():
             "sources": [
                 {"market": "美股 (NYSE / NASDAQ)", "name": "NYSE Holidays & Trading Hours / exchange_calendars (XNYS)", "url": "https://www.nyse.com/markets/hours-calendars"},
                 {"market": "港股 (HKEX)", "name": "香港交易所官方節假日與半日市通告 / exchange_calendars (XHKG)", "url": "https://www.hkex.com.hk/Mutual-Market/Stock-Connect/Reference-Materials/Trading-Hour,-Trading-and-Settlement-Calendar?sc_lang=zh-HK"},
-                {"market": "A 股 (SSE / SZSE)", "name": "深圳證券交易所官方交易日曆 API (szse.cn) / XSHG", "url": "https://www.szse.cn/disclosure/deal/calendar/index.html"},
+                {"market": "A 股 (SSE / SZSE)", "name": "上海證券交易所官方休市安排 (sse.com.cn) / 深交所 API (XSHG)", "url": "https://www.sse.com.cn/disclosure/dealinstruc/closed/"},
             ],
         },
         "us": us_events,

@@ -943,10 +943,12 @@
     const allHot = state.evals.filter((e) => !e.deduped && e.isHot);
     const admitCnt = allHot.filter((e) => e.decision === 'admit').length;
     const reviewCnt = allHot.filter((e) => e.decision === 'review').length;
+    const rejectCnt = allHot.filter((e) => e.decision === 'reject' || e.decision === 'exit').length;
 
     $('#hot-cnt-all').textContent = allHot.length.toLocaleString();
     $('#hot-cnt-admit').textContent = admitCnt.toLocaleString();
     $('#hot-cnt-review').textContent = reviewCnt.toLocaleString();
+    if ($('#hot-cnt-reject')) $('#hot-cnt-reject').textContent = rejectCnt.toLocaleString();
 
     let out = allHot;
     if (f.asset === 'stock' || f.asset === 'etf') out = out.filter((e) => e.it.t === f.asset);

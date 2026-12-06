@@ -344,6 +344,38 @@ def clean_name(name: str) -> str:
 # ---------------------------------------------------------------------------
 # 4. Per-symbol fetchers
 # ---------------------------------------------------------------------------
+def fetch_bars_yahoo(sym: str):
+    """備援：當 Nasdaq API 因指數撞名（如 DJIA / VFLO / VTEC）回傳 0 成交量指數點位時，改抓 Yahoo Finance 真實 ETF/個股日線。"""
+    y_sym = sym.replace(".", "-")
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(y_sym)}?range=3mo&interval=1d"
+    raw = http_get(url, headers={"Accept": "application/json"}, timeout=15, retries=2)
+    if not raw:
+        return []
+    try:
+        j = json.loads(raw.decode("utf-8", "replace"))
+        res = ((j.get("chart") or {}).get("result") or [None])[0]
+        if not res:
+            return []
+        ts_list = res.get("timestamp") or []
+        q = ((res.get("indicators") or {}).get("quote") or [{}])[0]
+        opens, highs, lows, closes, vols = q.get("open") or [], q.get("high") or [], q.get("low") or [], q.get("close") or [], q.get("volume") or []
+        bars = []
+        for i, ts in enumerate(ts_list):
+            c = closes[i] if i < len(closes) else None
+            if c is None or c <= 0:
+                continue
+            d = dt.datetime.fromtimestamp(ts, tz=dt.timezone.utc).date().isoformat()
+            o = opens[i] if (i < len(opens) and opens[i]) else c
+            h = highs[i] if (i < len(highs) and highs[i]) else c
+            l = lows[i] if (i < len(lows) and lows[i]) else c
+            v = int(vols[i] or 0) if i < len(vols) else 0
+            bars.append([d, round(float(o), 4), round(float(h), 4), round(float(l), 4), round(float(c), 4), v])
+        bars.sort(key=lambda b: b[0])
+        return bars[-30:]
+    except Exception:
+        return []
+
+
 def fetch_bars(sym: str, asset: str, days_back: int = 70):
     frm = (TODAY - dt.timedelta(days=days_back)).isoformat()
     url = (f"https://api.nasdaq.com/api/quote/{nasdaq_api_sym(sym)}/historical?assetclass={asset}"
@@ -361,7 +393,13 @@ def fetch_bars(sym: str, asset: str, days_back: int = 70):
             continue
         bars.append([d, o or c, h or c, l or c, c, int(v or 0)])
     bars.sort(key=lambda b: b[0])
-    return bars[-30:]
+    bars = bars[-30:]
+    # 若 Nasdaq 誤回傳同名指數（全期間成交量為 0，如 DJIA / VFLO / VTEC），自動切換 Yahoo Finance 補抓真實日線
+    if bars and all(b[5] == 0 for b in bars):
+        ybars = fetch_bars_yahoo(sym)
+        if ybars and any(b[5] > 0 for b in ybars):
+            return ybars
+    return bars
 
 
 def bar_shard_key(sym: str) -> str:
@@ -880,12 +918,13 @@ def main() -> int:
     for k in all_bar_keys:
         sym = k[0]
         cached = bars_cache.get(sym)
-        if cached and cached[-1][0] >= latest_td:
+        has_real_vol = bool(cached) and any(b[5] > 0 for b in cached)
+        if cached and has_real_vol and cached[-1][0] >= latest_td:
             skipped_fresh += 1
             continue
         if not cached and miss_cache.get(sym, "") >= miss_cutoff:
             continue
-        days_back = 20 if (cached and len(cached) >= 25 and cached[-1][0] >= recent_cutoff) else 70
+        days_back = 20 if (cached and has_real_vol and len(cached) >= 25 and cached[-1][0] >= recent_cutoff) else 70
         bar_queue.append((sym, k[1], days_back))
     bar_queue.sort(key=bar_prio)
     log(f"30 日行情待抓取：{len(bar_queue)} 檔（已最新跳過 {skipped_fresh} 檔）")
@@ -896,7 +935,10 @@ def main() -> int:
     for k, fresh in bars_res.items():
         sym = k[0]
         if fresh:
-            bars_cache[sym] = merge_bars(bars_cache.get(sym), fresh)
+            prev = bars_cache.get(sym)
+            if prev and all(b[5] == 0 for b in prev):
+                prev = None  # 丟棄舊版指數撞名 0 成交量假資料
+            bars_cache[sym] = merge_bars(prev, fresh)
             miss_cache.pop(sym, None)
             updated_bars += 1
         elif not bars_cache.get(sym):

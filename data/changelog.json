@@ -1,6 +1,14 @@
 {
-  "current": "v2.3.1",
+  "current": "v2.3.2",
   "releases": [
+    {
+      "version": "v2.3.2",
+      "date": "2026-12-06",
+      "title": "修復指數撞名 ETF（DJIA／VFLO／VTEC 等）0 成交額問題",
+      "items": [
+        "修復：Nasdaq 官方歷史行情 API 在 ETF 與指數代碼撞名時（如 DJIA、VFLO、VTEC、VTEI、VTES、VTEL、GFLW、CHIP、ARMY、HALX 共 10 檔）誤回傳 0 成交量指數點位的上游異常；新增 Yahoo Finance 真實 ETF 日線自動備援並已完成 10 檔全數即時修復"
+      ]
+    },
     {
       "version": "v2.3.1",
       "date": "2026-12-06",

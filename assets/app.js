@@ -2072,7 +2072,7 @@
         setTimeout(() => {
           state.recalcBusy = false;
           const sec = (TOTAL_MS / 1000).toFixed(1);
-          $('#recalc-elapsed').textContent = `方案「${savedSchemeName}」已儲存並生效（耗時 ${sec} 秒，日後切換免重算）`;
+          $('#recalc-elapsed').textContent = `方案「${savedSchemeName}」已儲存並生效（日後切換免重算）`;
           const deltaBadge = (d, invert = false) => {
             if (!d) return '<span class="text-[11px] text-slate-400">無變動</span>';
             const pos = d > 0;

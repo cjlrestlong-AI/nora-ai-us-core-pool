@@ -44,6 +44,7 @@
         <button data-nav="list" class="nav-btn">交易清單</button>
         <button data-nav="hot" class="nav-btn inline-flex items-center gap-1.5"><img src="assets/img/icon-hot.svg" alt="" class="w-4 h-4 shrink-0" />熱門股票區</button>
         <button data-nav="va" class="nav-btn inline-flex items-center gap-1.5"><img src="assets/img/icon-va.svg" alt="" class="w-4 h-4 shrink-0" />虛擬資產</button>
+        <button data-nav="ixic" class="nav-btn">納指對照</button>
         <button data-nav="cal" class="nav-btn">交易月曆</button>
         <button data-nav="excl" class="nav-btn">排除分析</button>
         <button data-nav="rules" class="nav-btn">篩選規則</button>
@@ -65,6 +66,7 @@
       <button data-nav="list" class="nav-btn">交易清單</button>
       <button data-nav="hot" class="nav-btn inline-flex items-center gap-1.5"><img src="assets/img/icon-hot.svg" alt="" class="w-3.5 h-3.5 shrink-0" />熱門股票區</button>
       <button data-nav="va" class="nav-btn inline-flex items-center gap-1.5"><img src="assets/img/icon-va.svg" alt="" class="w-3.5 h-3.5 shrink-0" />虛擬資產</button>
+      <button data-nav="ixic" class="nav-btn">納指對照</button>
       <button data-nav="cal" class="nav-btn">交易月曆</button>
       <button data-nav="excl" class="nav-btn">排除分析</button>
       <button data-nav="rules" class="nav-btn">篩選規則</button>
@@ -430,6 +432,87 @@
       </div>
     </section>
 
+    <!-- ============ VIEW: 納指成分股對照專區 (^IXIC) ============ -->
+    <section id="view-ixic" class="hidden space-y-5">
+      <div class="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-sky-200/80 dark:border-sky-900/60 bg-gradient-to-r from-sky-50/70 via-white to-white dark:from-sky-950/25 dark:via-[#11131a] dark:to-[#11131a]">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-lg font-semibold tracking-tight">納斯達克綜合指數（^IXIC）成分股對照</h2>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300">全量 NASDAQ 普通股／ADR</span>
+          </div>
+          <p class="text-sm text-[#5f6368] dark:text-slate-400">收錄全部 NASDAQ 掛牌普通股與 ADR（納指成分口徑，不含 NYSE 股票與 ETF），即時對照目前所選方案，檢視被排除的納指成分股並可逐檔「人工覆核納入」。</p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
+          <div class="metric text-center min-w-[74px]"><div class="k">納指成分</div><div id="ixic-cnt-all" class="v text-lg">–</div></div>
+          <div class="metric text-center min-w-[74px]"><div class="k">已納入核心池</div><div id="ixic-cnt-admit" class="v text-lg text-emerald-700 dark:text-emerald-400">–</div></div>
+          <div class="metric text-center min-w-[74px]"><div class="k">待覆核</div><div id="ixic-cnt-review" class="v text-lg text-amber-700 dark:text-amber-400">–</div></div>
+          <div class="metric text-center min-w-[74px]"><div class="k">被排除／未納入</div><div id="ixic-cnt-excl" class="v text-lg text-rose-700 dark:text-rose-400">–</div></div>
+        </div>
+      </div>
+
+      <!-- IXIC Toolbar -->
+      <div class="card p-3 sm:p-4 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+          <div class="relative flex-1 min-w-0">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="ixic-search" type="search" autocomplete="off" placeholder="搜尋納指成分股代碼或中／英文名稱（支援繁簡體）…" class="input pl-10" />
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="ixic-reason" class="select text-xs" aria-label="排除原因類型">
+              <option value="all">全部排除類型</option>
+              <option value="soft">僅量化門檻未達（市值／均額／股價／上市）</option>
+              <option value="hard">觸發硬性紅線（SPAC／反向拆股／合規／虛擬資產）</option>
+              <option value="dedupe">多類別去重剔除</option>
+            </select>
+            <select id="ixic-sort" class="select text-xs" aria-label="排序方式">
+              <option value="dv">按 30 日均成交額</option>
+              <option value="mc">按市值</option>
+              <option value="symbol">按代碼 A→Z</option>
+            </select>
+            <button id="ixic-copy" class="btn-ghost text-xs" title="複製目前篩選出的納指成分股代號">
+              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              複製代號
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button data-ixic-status="excl" class="chip active">被排除（未納入）</button>
+          <button data-ixic-status="review" class="chip">待覆核</button>
+          <button data-ixic-status="admit" class="chip">已納入核心池</button>
+          <button data-ixic-status="manual" class="chip">✓ 已人工納入</button>
+          <button data-ixic-status="all" class="chip">全部納指成分</button>
+          <span id="ixic-result-count" class="ml-auto text-xs text-slate-500 tabular-nums"></span>
+        </div>
+      </div>
+
+      <!-- IXIC Table -->
+      <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-50/80 dark:bg-slate-900/60 text-slate-500 border-b border-slate-200/80 dark:border-slate-800">
+              <tr>
+                <th class="py-2.5 px-3 text-left font-medium w-24">代碼</th>
+                <th class="py-2.5 px-3 text-left font-medium">名稱 / 標籤</th>
+                <th class="py-2.5 px-3 text-right font-medium w-24">市值</th>
+                <th class="py-2.5 px-3 text-right font-medium w-28">30 日均成交額</th>
+                <th class="py-2.5 px-3 text-right font-medium w-20">最新價</th>
+                <th class="py-2.5 px-3 text-left font-medium">目前判定 / 排除原因</th>
+                <th class="py-2.5 px-3 text-right font-medium w-32">操作</th>
+              </tr>
+            </thead>
+            <tbody id="ixic-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
+          </table>
+        </div>
+        <div class="px-4 py-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+          <span id="ixic-page-info"></span>
+          <div class="flex items-center gap-1.5">
+            <button id="ixic-prev" type="button" class="btn-ghost text-xs px-3 py-1">上一頁</button>
+            <button id="ixic-next" type="button" class="btn-ghost text-xs px-3 py-1">下一頁</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ VIEW: 三地官方交易月曆 ============ -->
     <section id="view-cal" class="hidden space-y-5">
       <div class="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -762,7 +845,7 @@
   </main>
 
   <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500">
-    Nora-AI 美股核心交易池篩選器 · 數據僅供參考，不構成投資建議 · <button id="btn-changelog" type="button" class="text-slate-400 hover:text-[#121317] dark:hover:text-white underline decoration-slate-300 dark:decoration-slate-700 underline-offset-4 transition-colors"><span id="footer-ver">v2.4.2</span> 更新日誌</button>
+    Nora-AI 美股核心交易池篩選器 · 數據僅供參考，不構成投資建議 · <button id="btn-changelog" type="button" class="text-slate-400 hover:text-[#121317] dark:hover:text-white underline decoration-slate-300 dark:decoration-slate-700 underline-offset-4 transition-colors"><span id="footer-ver">v2.5</span> 更新日誌</button>
   </footer>
 
   <!-- ============ Params Sheet ============ -->
@@ -993,7 +1076,7 @@
           <img src="assets/img/logo-mark-black-32.png?v=20261206g" alt="" class="w-4 h-4 object-contain dark:hidden" />
           <img src="assets/img/logo-mark-32.png?v=20261206g" alt="" class="w-4 h-4 object-contain hidden dark:block" />
           <h3 class="text-sm font-semibold tracking-tight">版本說明與演進時間軸</h3>
-          <span id="changelog-cur" class="px-2 py-0.5 rounded-full bg-[#f4f5f7] dark:bg-[#1a1d26] text-[11px] font-medium text-[#5f6368] dark:text-slate-300">v2.4.2</span>
+          <span id="changelog-cur" class="px-2 py-0.5 rounded-full bg-[#f4f5f7] dark:bg-[#1a1d26] text-[11px] font-medium text-[#5f6368] dark:text-slate-300">v2.5</span>
         </div>
         <button id="btn-close-changelog" type="button" class="btn-icon" aria-label="關閉"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
@@ -1021,6 +1104,6 @@
   </div>
 
   <script src="assets/zh-norm.js?v=20261206x"></script>
-  <script src="assets/app.js?v=20261206aa"></script>
+  <script src="assets/app.js?v=20261206ab"></script>
 </body>
 </html>

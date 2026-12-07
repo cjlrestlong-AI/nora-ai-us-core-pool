@@ -119,6 +119,8 @@
     hotFilters: { q: '', asset: 'all', status: 'all', sort: 'dv', sortDir: 'desc', page: 1, pageSize: 50 },
     vaFiltered: [],
     vaFilters: { q: '', asset: 'all', sort: 'dv', sortDir: 'desc', page: 1, pageSize: 50 },
+    ixicFiltered: [],
+    ixicFilters: { q: '', status: 'excl', reason: 'all', sort: 'dv', page: 1, pageSize: 50 },
     specFiltered: [],
     specFilters: { type: 'all', ex: 'all', q: '', page: 1, pageSize: 50 },
     exclDrill: { asset: 'stock', label: '', mode: 'sole', q: '', page: 1, pageSize: 50, filtered: [] },
@@ -672,6 +674,7 @@
     renderRulesAndSources();
     if (state.nav === 'hot') renderHotStocks();
     if (state.nav === 'va') renderVirtualAssets();
+    if (state.nav === 'ixic') renderIxicView();
     if (state.nav === 'excl') renderExclusions();
     if (state.drawerSym) openDrawer(state.drawerSym);
     toast(`已切換至「${scheme.name}」`);
@@ -1213,6 +1216,128 @@
       </div>`;
     }).join('');
     scheduleLiveSync();
+  }
+
+  // =========================================================================
+  // 6.6 渲染：納斯達克綜合指數 (^IXIC) 成分股對照專區
+  // =========================================================================
+  function renderIxicView() {
+    const tbody = $('#ixic-tbody');
+    if (!tbody) return;
+    const f = state.ixicFilters;
+    const allIxic = state.evals.filter((e) =>
+      e.it.t === 'stock' && e.it.ex === 'NASDAQ' && (e.it.st === 'common' || e.it.st === 'adr')
+    );
+    const admitCnt = allIxic.filter((e) => !e.deduped && e.decision === 'admit').length;
+    const reviewCnt = allIxic.filter((e) => !e.deduped && e.decision === 'review').length;
+    const exclCnt = allIxic.filter((e) => e.deduped || e.decision === 'reject' || e.decision === 'exit').length;
+    const manualCnt = allIxic.filter((e) => Boolean(e.manualOverride)).length;
+
+    $('#ixic-cnt-all').textContent = allIxic.length.toLocaleString();
+    $('#ixic-cnt-admit').textContent = admitCnt.toLocaleString();
+    $('#ixic-cnt-review').textContent = reviewCnt.toLocaleString();
+    $('#ixic-cnt-excl').textContent = exclCnt.toLocaleString();
+
+    $$('[data-ixic-status]').forEach((b) => {
+      const st = b.dataset.ixicStatus;
+      b.classList.toggle('active', st === f.status);
+      if (st === 'manual') b.textContent = manualCnt ? `✓ 已人工納入 (${manualCnt})` : '✓ 已人工納入';
+    });
+
+    let out = allIxic;
+    if (f.status === 'excl') out = out.filter((e) => e.deduped || e.decision === 'reject' || e.decision === 'exit');
+    else if (f.status === 'review') out = out.filter((e) => !e.deduped && e.decision === 'review');
+    else if (f.status === 'admit') out = out.filter((e) => !e.deduped && e.decision === 'admit');
+    else if (f.status === 'manual') out = out.filter((e) => Boolean(e.manualOverride));
+
+    if (f.reason === 'soft') out = out.filter((e) => !e.deduped && !e.hardFails.length && e.softFails.length > 0);
+    else if (f.reason === 'hard') out = out.filter((e) => !e.deduped && e.hardFails.length > 0);
+    else if (f.reason === 'dedupe') out = out.filter((e) => e.deduped);
+
+    const q = normQ((f.q || '').trim());
+    if (q) {
+      out = out.filter((e) =>
+        e.it.s.toLowerCase().includes(q) ||
+        cnNorm(e.it).includes(q) ||
+        (e.it.n || '').toLowerCase().includes(q) ||
+        (e.it.fn || '').toLowerCase().includes(q) ||
+        (e.it.sec || '').toLowerCase().includes(q) ||
+        (e.it.ind || '').toLowerCase().includes(q)
+      );
+    }
+
+    if (f.sort === 'mc') out = [...out].sort((a, b) => (b.it.mc || 0) - (a.it.mc || 0));
+    else if (f.sort === 'symbol') out = [...out].sort((a, b) => a.it.s.localeCompare(b.it.s));
+    else out = [...out].sort((a, b) => (b.it.dv || 0) - (a.it.dv || 0));
+
+    state.ixicFiltered = out;
+    const total = out.length;
+    const maxPage = Math.max(1, Math.ceil(total / f.pageSize));
+    if (f.page > maxPage) f.page = 1;
+    const start = (f.page - 1) * f.pageSize;
+    const slice = out.slice(start, start + f.pageSize);
+
+    $('#ixic-result-count').textContent = `符合 ${total.toLocaleString()} 檔`;
+    $('#ixic-page-info').textContent = total
+      ? `第 ${f.page} / ${maxPage} 頁（每頁 ${f.pageSize} 筆，共 ${total.toLocaleString()} 檔）`
+      : '無符合標的';
+    $('#ixic-prev').disabled = f.page <= 1;
+    $('#ixic-next').disabled = f.page >= maxPage;
+
+    if (!slice.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-slate-400">查無符合條件的納指成分股</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = slice.map((e) => {
+      const it = e.it;
+      const tags = [
+        e.isHot ? `<span class="tag tag-hot">${HOT_ICO}熱門</span>` : '',
+        it.st === 'adr' ? '<span class="tag tag-adr">ADR</span>' : '',
+        e.isCn ? '<span class="tag tag-cn">中概股</span>' : '',
+        e.isVa ? `<span class="tag tag-va">${VA_ICO}虛擬資產</span>` : '',
+        overrideTagHtml(e),
+      ].filter(Boolean).join(' ');
+
+      let statusHtml = '';
+      if (e.deduped) {
+        statusHtml = `<span class="badge bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/60">多類別去重</span> <span class="text-slate-500 dark:text-slate-400 ml-1">主力 ${esc(e.dedupedInto || '')}</span>`;
+      } else if (e.decision === 'admit') {
+        statusHtml = `${badgeHtml('admit')}${e.manualOverride ? ` <span class="text-slate-500 dark:text-slate-400 ml-1">${esc(e.summary)}</span>` : ''}`;
+      } else {
+        const reasonTxt = e.allFails.length
+          ? e.allFails.map((x) => x.label).join(' · ')
+          : (e.summary || '待覆核');
+        statusHtml = `${badgeHtml(e.decision)} <span class="text-slate-500 dark:text-slate-400 ml-1">${esc(reasonTxt)}</span>`;
+      }
+
+      let actBtn = '';
+      if (e.manualOverride) {
+        actBtn = `<button type="button" data-manual-revoke="${esc(it.s)}" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60 transition-colors" title="點擊撤銷人工納入">✓ 已納入 · 撤銷</button>`;
+      } else if (!e.deduped && e.decision === 'admit') {
+        actBtn = '<span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">✓ 已自然納入</span>';
+      } else {
+        actBtn = `<button type="button" data-manual-admit="${esc(it.s)}" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#121317] text-white hover:bg-slate-800 dark:bg-white dark:text-[#121317] dark:hover:bg-slate-200 transition-colors">人工覆核納入</button>`;
+      }
+
+      return `<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+        <td class="py-2.5 px-3 font-semibold tabular-nums">
+          <button type="button" data-open="${esc(it.s)}" class="text-brand hover:underline">${esc(it.s)}</button>
+        </td>
+        <td class="py-2.5 px-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-open="${esc(it.s)}" class="text-left text-slate-800 dark:text-slate-100 hover:text-brand truncate max-w-[200px]" title="${esc(it.n || it.s)}">${esc(it.cn || it.n || it.s)}</button>
+            ${tags}
+          </div>
+          ${it.cn ? `<div class="text-[11px] text-slate-400 truncate max-w-[240px]">${esc(it.n || '')}</div>` : ''}
+        </td>
+        <td class="py-2.5 px-3 text-right tabular-nums text-slate-700 dark:text-slate-200">${fmtSize(it.mc)}</td>
+        <td class="py-2.5 px-3 text-right tabular-nums font-medium text-slate-800 dark:text-slate-100">${fmtDv(it.dv)}</td>
+        <td class="py-2.5 px-3 text-right tabular-nums text-slate-700 dark:text-slate-200">${it.px ? fmtPrice(it.px) : '—'}</td>
+        <td class="py-2.5 px-3">${statusHtml}</td>
+        <td class="py-2.5 px-3 text-right whitespace-nowrap">${actBtn}</td>
+      </tr>`;
+    }).join('');
   }
 
   // =========================================================================
@@ -2877,7 +3002,7 @@
   function switchNav(nav) {
     state.nav = nav;
     $$('.row-tick-up, .row-tick-down').forEach((el) => el.classList.remove('row-tick-up', 'row-tick-down'));
-    ['list', 'hot', 'va', 'cal', 'excl', 'rules', 'sources'].forEach((v) => $(`#view-${v}`).classList.toggle('hidden', v !== nav));
+    ['list', 'hot', 'va', 'ixic', 'cal', 'excl', 'rules', 'sources'].forEach((v) => $(`#view-${v}`).classList.toggle('hidden', v !== nav));
     const target = $(`#view-${nav}`);
     if (target) {
       target.classList.remove('view-enter');
@@ -2887,6 +3012,7 @@
     $$('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.nav === nav));
     if (nav === 'hot') renderHotStocks();
     if (nav === 'va') renderVirtualAssets();
+    if (nav === 'ixic') renderIxicView();
     if (nav === 'cal') renderCalendar();
     if (nav === 'excl') renderExclusions();
   }
@@ -2899,6 +3025,7 @@
     renderRulesAndSources();
     if (state.nav === 'hot') renderHotStocks();
     if (state.nav === 'va') renderVirtualAssets();
+    if (state.nav === 'ixic') renderIxicView();
     if (state.nav === 'excl') renderExclusions();
     if (state.drawerSym) openDrawer(state.drawerSym);
   }
@@ -2926,6 +3053,33 @@
     });
     $('#hot-copy')?.addEventListener('click', copyHotSymbols);
     $('#va-copy').addEventListener('click', copyVaSymbols);
+
+    // 納指成分股對照專區 (^IXIC) 事件
+    let ixicSearchTimer;
+    $('#ixic-search')?.addEventListener('input', (e) => {
+      clearTimeout(ixicSearchTimer);
+      ixicSearchTimer = setTimeout(() => { state.ixicFilters.q = e.target.value; state.ixicFilters.page = 1; renderIxicView(); }, 120);
+    });
+    $('#ixic-reason')?.addEventListener('change', (e) => {
+      state.ixicFilters.reason = e.target.value; state.ixicFilters.page = 1; renderIxicView();
+    });
+    $('#ixic-sort')?.addEventListener('change', (e) => {
+      state.ixicFilters.sort = e.target.value; state.ixicFilters.page = 1; renderIxicView();
+    });
+    $$('[data-ixic-status]').forEach((b) => b.addEventListener('click', () => {
+      state.ixicFilters.status = b.dataset.ixicStatus; state.ixicFilters.page = 1; renderIxicView();
+    }));
+    $('#ixic-prev')?.addEventListener('click', () => {
+      if (state.ixicFilters.page > 1) { state.ixicFilters.page--; renderIxicView(); }
+    });
+    $('#ixic-next')?.addEventListener('click', () => {
+      state.ixicFilters.page++; renderIxicView();
+    });
+    $('#ixic-copy')?.addEventListener('click', () => {
+      const syms = state.ixicFiltered.map((e) => e.it.s).join('\n');
+      if (!syms) return toast('沒有可複製的代號');
+      navigator.clipboard?.writeText(syms).then(() => toast(`已複製 ${state.ixicFiltered.length} 檔納指成分股代號`));
+    });
 
     // 排除分析頁：特殊證券結構歸類與檢索事件
     $('#spec-tabs')?.addEventListener('click', (ev) => {

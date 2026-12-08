@@ -1221,6 +1221,151 @@
   // =========================================================================
   // 6.6 渲染：納斯達克綜合指數 (^IXIC) 成分股對照專區
   // =========================================================================
+  function renderIxicAnalytics(allIxic) {
+    const excl = allIxic
+      .filter((e) => e.deduped || e.decision === 'reject' || e.decision === 'exit')
+      .sort((a, b) => (b.it.dv || 0) - (a.it.dv || 0));
+    const totalExcl = excl.length;
+    if ($('#ixic-excl-summary')) {
+      const pct = allIxic.length ? ((totalExcl / allIxic.length) * 100).toFixed(1) : '0.0';
+      $('#ixic-excl-summary').textContent = `共排除 ${totalExcl.toLocaleString()} / ${allIxic.length.toLocaleString()} 檔（${pct}%）`;
+    }
+
+    // 1. 互斥大類分佈（供餅圖）
+    const catDedupe = excl.filter((e) => e.deduped).length;
+    const catHard = excl.filter((e) => !e.deduped && e.hardFails.length > 0).length;
+    const catSoft = excl.filter((e) => !e.deduped && !e.hardFails.length).length;
+
+    // 2. 各條具體原因統計（供柱狀圖＋表格）
+    const stat = new Map();
+    for (const e of excl) {
+      if (e.deduped) {
+        const lbl = '多類別去重剔除';
+        const cur = stat.get(lbl) || { label: lbl, hits: 0, sole: 0, soleSamples: [], hitSamples: [] };
+        cur.hits++;
+        cur.sole++;
+        if (cur.soleSamples.length < 4) cur.soleSamples.push(e.it.s);
+        if (cur.hitSamples.length < 3) cur.hitSamples.push(e.it.s);
+        stat.set(lbl, cur);
+        continue;
+      }
+      const seen = new Set();
+      const isSole = e.allFails.length === 1;
+      for (const f of e.allFails) {
+        if (seen.has(f.label)) continue;
+        seen.add(f.label);
+        const cur = stat.get(f.label) || { label: f.label, hits: 0, sole: 0, soleSamples: [], hitSamples: [] };
+        cur.hits++;
+        if (isSole) {
+          cur.sole++;
+          if (cur.soleSamples.length < 4) cur.soleSamples.push(e.it.s);
+        }
+        if (cur.hitSamples.length < 3) cur.hitSamples.push(e.it.s);
+        stat.set(f.label, cur);
+      }
+    }
+    const rows = [...stat.values()].sort((a, b) => b.hits - a.hits).slice(0, 10);
+    const wb = state.params.warnBandPct || 0;
+    const soleHdr = wb > 0
+      ? `只差這條<span class="block text-[10px] font-normal text-slate-400">超${wb}%緩衝帶</span>`
+      : '只差這條';
+    const soleLegend = wb > 0 ? `只差這條（超 ${wb}% 緩衝帶）` : '只差這條';
+
+    const tblEl = $('#ixic-excl-table');
+    if (tblEl) {
+      const renderSample = (r) => {
+        if (r.soleSamples.length) {
+          return r.soleSamples.map((s) => `<button type="button" data-open="${esc(s)}" class="text-amber-700 dark:text-amber-400 font-medium hover:underline mr-1.5">${esc(s)}</button>`).join('');
+        }
+        const hl = r.hitSamples.map((s) => `<button type="button" data-open="${esc(s)}" class="text-slate-500 dark:text-slate-400 hover:text-brand hover:underline mr-1">${esc(s)}</button>`).join('');
+        return `<span class="text-slate-400">無</span>${hl ? `<span class="text-[11px] text-slate-400 ml-1">（命中例：${hl}）</span>` : ''}`;
+      };
+      tblEl.innerHTML = rows.length
+        ? `<table class="w-full text-xs"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500"><th class="py-2 text-left">排除原因</th><th class="py-2 text-right">命中檔數</th><th class="py-2 text-right">佔被排除比</th><th class="py-2 text-right leading-tight">${soleHdr}</th><th class="py-2 pl-3 text-left">只差這條代表</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">${rows.map((r) => {
+            const share = totalExcl ? ((r.hits / totalExcl) * 100).toFixed(1) : '0.0';
+            return `<tr><td class="py-2 font-medium">${esc(r.label)}</td><td class="py-2 text-right tabular-nums">${r.hits.toLocaleString()}</td><td class="py-2 text-right tabular-nums text-slate-500">${share}%</td><td class="py-2 text-right font-semibold tabular-nums ${r.sole > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-300 dark:text-slate-700 font-normal'}">${r.sole.toLocaleString()}</td><td class="py-2 pl-3">${renderSample(r)}</td></tr>`;
+          }).join('')}</tbody></table>`
+        : '<div class="py-6 text-center text-xs text-slate-400">目前沒有被排除的納指成分股</div>';
+    }
+
+    if (typeof Chart !== 'undefined') {
+      const dark = document.documentElement.classList.contains('dark');
+      const txtColor = dark ? '#cbd5e1' : '#334155';
+      const gridColor = dark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.06)';
+
+      // 餅圖（Doughnut）
+      if (state.charts['#chart-ixic-pie']) state.charts['#chart-ixic-pie'].destroy();
+      const pieCanvas = $('#chart-ixic-pie');
+      if (pieCanvas) {
+        const pieData = [catSoft, catHard, catDedupe];
+        const pieLabels = [
+          `僅量化門檻未達 (${catSoft.toLocaleString()})`,
+          `觸發硬性紅線 (${catHard.toLocaleString()})`,
+          `多類別去重剔除 (${catDedupe.toLocaleString()})`,
+        ];
+        state.charts['#chart-ixic-pie'] = new Chart(pieCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: pieLabels,
+            datasets: [{
+              data: pieData,
+              backgroundColor: ['#3b82f6', '#f43f5e', '#6366f1'],
+              borderColor: dark ? '#11131a' : '#ffffff',
+              borderWidth: 2,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '58%',
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: { color: txtColor, font: { size: 11 }, boxWidth: 12, padding: 12 },
+              },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const v = ctx.raw || 0;
+                    const p = totalExcl ? ((v / totalExcl) * 100).toFixed(1) : '0.0';
+                    return ` ${v.toLocaleString()} 檔（${p}%）`;
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      // 柱狀圖（Horizontal Bar）
+      if (state.charts['#chart-ixic-bar']) state.charts['#chart-ixic-bar'].destroy();
+      const barCanvas = $('#chart-ixic-bar');
+      if (barCanvas) {
+        const top8 = rows.slice(0, 8);
+        state.charts['#chart-ixic-bar'] = new Chart(barCanvas, {
+          type: 'bar',
+          data: {
+            labels: top8.map((r) => r.label),
+            datasets: [
+              { label: '命中總數', data: top8.map((r) => r.hits), backgroundColor: '#0284c7', borderRadius: 6 },
+              { label: soleLegend, data: top8.map((r) => r.sole), backgroundColor: '#f59e0b', borderRadius: 6 },
+            ],
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: txtColor, font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: dark ? '#94a3b8' : '#64748b' }, grid: { color: gridColor } },
+              y: { ticks: { color: txtColor, font: { size: 11 } }, grid: { display: false } },
+            },
+          },
+        });
+      }
+    }
+  }
+
   function renderIxicView() {
     const tbody = $('#ixic-tbody');
     if (!tbody) return;
@@ -1228,6 +1373,7 @@
     const allIxic = state.evals.filter((e) =>
       e.it.t === 'stock' && e.it.ex === 'NASDAQ' && (e.it.st === 'common' || e.it.st === 'adr')
     );
+    renderIxicAnalytics(allIxic);
     const admitCnt = allIxic.filter((e) => !e.deduped && e.decision === 'admit').length;
     const reviewCnt = allIxic.filter((e) => !e.deduped && e.decision === 'review').length;
     const exclCnt = allIxic.filter((e) => e.deduped || e.decision === 'reject' || e.decision === 'exit').length;
@@ -3040,6 +3186,7 @@
       const dark = document.documentElement.classList.toggle('dark');
       try { localStorage.setItem('nora_theme', dark ? 'dark' : 'light'); } catch {}
       if (state.nav === 'excl') renderExclusions();
+      if (state.nav === 'ixic') renderIxicView();
       const cachedBars = getCachedBars(state.drawerSym);
       if (cachedBars && cachedBars.length >= 2) {
         renderCandleChart(cachedBars);

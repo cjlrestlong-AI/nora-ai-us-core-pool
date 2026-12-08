@@ -4372,5 +4372,62 @@
  },
  "VCX": {
   "date": "2025-04-15"
+ },
+ "EU": {
+  "date": "2022-09-14"
+ },
+ "LOT": {
+  "date": "2021-05-03"
+ },
+ "LINK": {
+  "date": null,
+  "olderThan": "2020-12-09"
+ },
+ "SWRD": {
+  "date": "2021-03-02"
+ },
+ "VWAV": {
+  "date": "2021-10-28"
+ },
+ "CURR": {
+  "date": "2022-01-10"
+ },
+ "QNBC": {
+  "date": null,
+  "olderThan": "2020-12-09"
+ },
+ "VOXR": {
+  "date": "2021-07-13"
+ },
+ "ICCM": {
+  "date": null,
+  "olderThan": "2020-12-09"
+ },
+ "NTHI": {
+  "date": "2025-03-26"
+ },
+ "GRRR": {
+  "date": "2022-07-14"
+ },
+ "EVRL": {
+  "date": "2024-07-17"
+ },
+ "CHGA": {
+  "date": null,
+  "olderThan": "2020-12-09"
+ },
+ "VELO": {
+  "date": "2024-06-13"
+ },
+ "XELLL": {
+  "date": "2025-09-30"
+ },
+ "ABTS": {
+  "date": null,
+  "olderThan": "2020-12-09"
+ },
+ "ADX": {
+  "date": null,
+  "olderThan": "2020-12-09"
  }
 }

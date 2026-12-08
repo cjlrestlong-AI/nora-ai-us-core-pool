@@ -411,5 +411,33 @@
    "ratio": "1:20",
    "type": "reverse"
   }
+ ],
+ "OPTT": [
+  {
+   "date": "2026-12-14",
+   "ratio": "5:33",
+   "type": "reverse"
+  }
+ ],
+ "APRE": [
+  {
+   "date": "2026-12-08",
+   "ratio": "1:8",
+   "type": "reverse"
+  }
+ ],
+ "OGEN": [
+  {
+   "date": "2026-12-07",
+   "ratio": "2:13",
+   "type": "reverse"
+  }
+ ],
+ "RYDE": [
+  {
+   "date": "2026-12-07",
+   "ratio": "1:150",
+   "type": "reverse"
+  }
  ]
 }

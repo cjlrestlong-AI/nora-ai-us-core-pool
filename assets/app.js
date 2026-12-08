@@ -2139,7 +2139,8 @@
     modal.classList.remove('hidden');
     modal.classList.add('flex');
 
-    const TOTAL_MS = 10600; // 刻意放慢至約 10.6 秒，呈現完整分階段重算體驗
+    // 依本次調整的參數數量動態調節重算節奏：1 項約 3 秒，每多 1 項 +1.5 秒，6 項以上上限 10 秒
+    const TOTAL_MS = Math.min(10000, Math.max(2500, 1500 + diffs.length * 1500));
     const startTs = performance.now();
     let computed = false;
     let after = before;

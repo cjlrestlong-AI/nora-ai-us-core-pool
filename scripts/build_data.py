@@ -159,9 +159,9 @@ def http_json(url: str, **kw):
         return None
 
 
-def nasdaq_json(url: str):
+def nasdaq_json(url: str, **kw):
     return http_json(url, headers={"Origin": "https://www.nasdaq.com", "Referer": "https://www.nasdaq.com/"},
-                     limiter=NASDAQ_RL)
+                     limiter=NASDAQ_RL, **kw)
 
 
 def load_json(path: str, default):
@@ -612,6 +612,24 @@ def nasdaq_etf_aum(sym: str):
     return {"checked": TODAY.isoformat(), "aum": aum}
 
 
+def nasdaq_stock_mcap(sym: str):
+    """備援：從 Nasdaq 官方 Stock Summary API 補充 Screener 缺漏的個股市值 (MarketCap)。"""
+    for api_sym in (nasdaq_api_sym(sym), urllib.parse.quote(sym, safe="")):
+        j = nasdaq_json(
+            f"https://api.nasdaq.com/api/quote/{api_sym}/summary?assetclass=stocks",
+            retries=1,
+        )
+        sd = ((j or {}).get("data") or {}).get("summaryData") or {}
+        val = (sd.get("MarketCap") or {}).get("value")
+        if val and val not in ("N/A", "--"):
+            mc = parse_money_suffix(str(val))
+            if mc and mc > 0:
+                return {"checked": TODAY.isoformat(), "mc": mc}
+        if "." not in sym:
+            break
+    return None
+
+
 RE_CJK = re.compile(r"[\u4e00-\u9fff]")
 
 
@@ -923,6 +941,37 @@ def main() -> int:
         if it.get("n"):
             it["n"] = it["n"].strip()
     log(f"合併後名冊：{len(universe)} 檔")
+
+    # ---- 個股市值備援補齊（Nasdaq Summary API，快取 7 天）----
+    mcap_cache_path = os.path.join(CACHE_DIR, "stock_mcap.json")
+    mcap_cache = load_json(mcap_cache_path, {})
+    mcap_stale = (TODAY - dt.timedelta(days=7)).isoformat()
+    need_mc = []
+    for sym, it in universe.items():
+        if it["t"] != "stock" or it["st"] not in ("common", "adr"):
+            continue
+        if it.get("mc"):
+            continue
+        c = mcap_cache.get(sym)
+        if c and c.get("checked", "") >= mcap_stale:
+            if c.get("mc"):
+                it["mc"] = c["mc"]
+            continue
+        need_mc.append(sym)
+    need_mc.sort(key=lambda s: -((universe[s].get("px") or 0) * (universe[s].get("v1") or 0)))
+    if need_mc:
+        res_mc = run_parallel("個股市值備援 (Nasdaq Summary)", nasdaq_stock_mcap, need_mc, workers=10,
+                              budget_sec=min(180, time_left() * 0.08))
+        filled_mc = 0
+        for s, v in res_mc.items():
+            if v and v.get("mc"):
+                mcap_cache[s] = v
+                universe[s]["mc"] = v["mc"]
+                filled_mc += 1
+            else:
+                mcap_cache[s] = {"checked": TODAY.isoformat(), "mc": None}
+        log(f"個股市值備援補齊：{filled_mc} / {len(res_mc)} 檔")
+        save_json(mcap_cache_path, mcap_cache, compact=False)
 
     # ---- 預篩 ----
     stock_cands, etf_cands = [], []

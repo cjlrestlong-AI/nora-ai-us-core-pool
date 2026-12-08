@@ -29,7 +29,7 @@
       minMonths: 1,          // 上市滿 1 個月（放行正規新 IPO）
       warnBandPct: 5,        // 5% 預警帶
       hotRescue: true,       // 啟用熱門豁免（不錯殺年輕人熱門股）
-      hotDvM: 100,           // 日均成交額 ≥ 1 億美元自動視為熱門
+      hotDvM: 300,           // 日均成交額 ≥ 3 億美元自動視為熱門（搭配三大動態熱度榜）
       allowHyEtf: true,      // 允許高收益債 ETF
       dedupe: true,          // 同公司多類別股自動去重
       strictWarn: false,     // 預警帶視為不通過
@@ -46,7 +46,7 @@
       minMonths: 12,
       warnBandPct: 5,
       hotRescue: true,
-      hotDvM: 200,
+      hotDvM: 500,
       allowHyEtf: false,
       dedupe: true,
       strictWarn: false,
@@ -456,8 +456,8 @@
         return;
       }
       if (val == null || !isFinite(val)) {
-        warns.push({ id, label: `${name}缺失`, detail: `要求 ≥ ${minTxt}` });
-        rules.push({ id, name, status: 'warn', detail: `數據缺失（要求 ≥ ${minTxt}）` });
+        warns.push({ id, label: `${name}缺失`, detail: `要求 ≥ ${minTxt}（資料待補）`, missing: true });
+        rules.push({ id, name, status: 'warn', detail: `數據缺失（要求 ≥ ${minTxt}，列為資料待補）` });
         return;
       }
       if (val >= minVal) {
@@ -467,7 +467,7 @@
       const floor = minVal * (1 - p.warnBandPct / 100);
       if (p.warnBandPct > 0 && val >= floor) {
         const diffPct = (((minVal - val) / minVal) * 100).toFixed(1);
-        warns.push({ id, label: `${name}略低(${diffPct}%)`, detail: `${fmtV(val)} 低於門檻 ${minTxt}（差 ${diffPct}%，在 ${p.warnBandPct}% 緩衝帶內）` });
+        warns.push({ id, label: `${name}略低(${diffPct}%)`, detail: `${fmtV(val)} 低於門檻 ${minTxt}（差 ${diffPct}%，在 ${p.warnBandPct}% 緩衝帶內）`, missing: false });
         rules.push({ id, name, status: 'warn', detail: `${fmtV(val)} 低於門檻 ${minTxt}（差 ${diffPct}%，在 ${p.warnBandPct}% 緩衝帶內，進待覆核）` });
         return;
       }
@@ -504,8 +504,8 @@
     if (p.minMonths <= 0) {
       rules.push({ id: 'listing', name: '上市滿月數', status: 'pass', detail: it.ld ? `${it.ld}（不限制）` : '不限制' });
     } else if (mos == null) {
-      warns.push({ id: 'listing', label: '上市日缺失', detail: `要求 ≥ ${p.minMonths} 個月` });
-      rules.push({ id: 'listing', name: '上市滿月數', status: 'warn', detail: '上市日期缺失' });
+      warns.push({ id: 'listing', label: '上市日缺失', detail: `要求 ≥ ${p.minMonths} 個月（資料待補）`, missing: true });
+      rules.push({ id: 'listing', name: '上市滿月數', status: 'warn', detail: '上市日期缺失（資料待補）' });
     } else if (mos < p.minMonths) {
       softFails.push({ id: 'listing', label: '上市未滿', detail: `上市約 ${mos} 個月（${it.ld}）< ${p.minMonths} 個月`, soft: true });
       rules.push({ id: 'listing', name: '上市滿月數', status: 'fail', soft: true, detail: `僅上市 ${mos} 個月（${it.ld}）< ${p.minMonths} 個月` });
@@ -514,7 +514,7 @@
       if (worst != null && worst >= p.minMonths) {
         rules.push({ id: 'listing', name: '上市滿月數', status: 'pass', detail: `${it.ld.slice(0, 4)} 年上市（遠超 ${p.minMonths} 個月）` });
       } else {
-        warns.push({ id: 'listing', label: '上市年份推定', detail: `僅知 ${it.ld.slice(0, 4)} 年上市，建議確認精準日期` });
+        warns.push({ id: 'listing', label: '上市年份推定', detail: `僅知 ${it.ld.slice(0, 4)} 年上市，建議確認精準日期`, missing: true });
         rules.push({ id: 'listing', name: '上市滿月數', status: 'warn', detail: `僅知 ${it.ld.slice(0, 4)} 年上市，待確認精準日` });
       }
     } else {
@@ -524,7 +524,7 @@
 
     // 數據品質提示（若僅有單日成交量）
     if (it.nd === 1 && dvM != null && dvM >= dvMin) {
-      warns.push({ id: 'nd1', label: '僅單日成交', detail: '尚未取得完整 30 日日線，以單日成交額估算' });
+      warns.push({ id: 'nd1', label: '僅單日成交', detail: '尚未取得完整 30 日日線，以單日成交額估算', missing: true });
     }
 
     // ---------- 准出規則（僅對已持倉標的產生 TTL） ----------
@@ -562,12 +562,20 @@
       decision = p.strictWarn ? 'reject' : 'review';
     }
 
+    const hasMissingWarn = warns.some((w) => w.missing);
+    if (decision === 'review' && !rescued && hasMissingWarn) {
+      tags.push({ label: '資料待補', cls: 'tag-muted' });
+    }
+
     // 摘要原因（單行顯示用）
     let summary = '';
     if (decision === 'exit') summary = `收藏准出：${exitReasons[0]}`;
     else if (rescued) summary = `熱門股（${softFails.map((x) => x.label).join('、')}）`;
     else if (decision === 'reject') summary = (hardFails[0] || softFails[0] || warns[0])?.label || '未達標';
-    else if (decision === 'review') summary = warns[0]?.label || '待覆核';
+    else if (decision === 'review') {
+      const w0 = warns[0];
+      summary = w0 ? (w0.missing ? `資料待補：${w0.label}` : w0.label) : '待覆核';
+    }
 
     // 人工覆核放行／豁免納入覆寫（保留原始判定與原因供標記顯示）
     const autoDecision = decision;
@@ -587,9 +595,26 @@
 
     const isCn = isChinaConceptStock(it);
 
+    // 30 日年化波動率（依收盤價對數收益率計算，至少需 5 個交易日）
+    let vol30d = null;
+    if (Array.isArray(it.cl) && it.cl.length >= 5) {
+      const rets = [];
+      for (let i = 1; i < it.cl.length; i++) {
+        const a = it.cl[i - 1], b = it.cl[i];
+        if (a > 0 && b > 0) rets.push(Math.log(b / a));
+      }
+      if (rets.length >= 4) {
+        const mean = rets.reduce((s, r) => s + r, 0) / rets.length;
+        const varSum = rets.reduce((s, r) => s + (r - mean) * (r - mean), 0);
+        const std = Math.sqrt(varSum / (rets.length - 1));
+        vol30d = std * Math.sqrt(252) * 100;
+      }
+    }
+
     return {
       it, rules, hardFails, softFails, allFails, warns, tags,
       decision, autoDecision, autoSummary, manualOverride, rescued, isHot, isVa, isCn, held, summary, exitReasons,
+      hasMissingWarn, vol30d,
       sizeUsd: isEtf ? (it.aum ?? null) : (it.mc ?? null),
       trend30: calcTrend30(it.cl),
       deduped: false,
@@ -1736,12 +1761,15 @@
     }
 
     // 核心指標
+    const volTxt = e.vol30d != null
+      ? `${e.vol30d.toFixed(1)}%（${e.vol30d < 25 ? '低波' : (e.vol30d <= 55 ? '中波' : '高波')}）`
+      : '—';
     $('#d-metrics').innerHTML = [
       [it.t === 'etf' ? '資產規模 (AUM)' : '總市值', fmtSize(e.sizeUsd)],
       ['30 日均成交額', fmtDv(it.dv) + (it.nd === 1 ? ' (單日)' : '')],
       ['30 日均成交量', it.sv != null ? `${(it.sv / 1e4).toFixed(0)}萬股` : '—'],
+      ['30 日年化波動率', volTxt],
       ['上市／成立日', it.ld ? `${it.ld}` : '未知'],
-      ['上市日來源', it.lsrc || '—'],
       ['30 日漲跌幅', e.trend30 != null ? fmtChg(e.trend30) : '—'],
     ].map(([k, v]) => `<div class="metric"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('');
 

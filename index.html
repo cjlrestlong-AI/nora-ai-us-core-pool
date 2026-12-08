@@ -106,7 +106,7 @@
             精準篩選美股核心交易池，<br class="hidden sm:inline" />排除極端公司行動與流動性盲區。
           </h2>
           <p id="hero-sub" class="text-sm text-[#5f6368] dark:text-slate-400 max-w-xl leading-relaxed">
-            每日自動彙整 NYSE / NASDAQ 全市場股票與 ETF，結合三層風控篩選、30 日真實日線與盤中即時報價。
+            每日自動彙整 NYSE / NASDAQ 全市場股票與 ETF，結合三層風控篩選、30 日真實日線與盤中即時報價，產出合規且流動性達標之「可交易資格池」（入池代表具備交易資格，非買入信號）。
           </p>
           <div class="flex items-center gap-2.5 flex-wrap pt-1">
             <button id="hero-btn-hot" class="btn-primary"><img src="assets/img/icon-hot.svg" alt="" class="w-4 h-4 shrink-0" />前往熱門股票區 →</button>
@@ -673,6 +673,7 @@
     <section id="view-rules" class="hidden space-y-5">
       <div class="card p-5 sm:p-6">
         <h2 class="text-lg font-bold">三層篩選邏輯，一看就懂</h2>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">定位說明：本系統產出合規與流動性達標之「可交易資格池」——入池代表具備交易資格，並非買入推薦或擇時信號。</p>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
           <div class="rounded-2xl p-4 bg-rose-50/70 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/50">
             <div class="text-sm font-bold text-rose-700 dark:text-rose-300">① 硬性剔除（永不放行）</div>
@@ -740,7 +741,7 @@
           <div class="rounded-2xl p-4 bg-orange-50 dark:bg-orange-950/30 border border-orange-100 dark:border-orange-900/50">
             <div class="text-sm font-bold text-orange-700 dark:text-orange-300">③ 熱門股（不錯殺）</div>
             <ul class="mt-2 text-sm space-y-1.5 text-slate-700 dark:text-slate-300 list-disc pl-5">
-              <li>30 日均成交額 <button type="button" data-jump-param="hotDvM" class="param-link param-link-hot" title="點擊調整高成交熱門門檻">≥ <span data-dyn-param="hotDvM">$1億</span>／日</button>，或登上 Yahoo／Stocktwits／Reddit 每日熱度榜（目前 <button type="button" data-jump-param="hotRescue" class="param-link param-link-hot" title="點擊切換熱門股保護開關"><span data-dyn-param="hotRescue">已開啟</span></button>）</li>
+              <li>30 日均成交額 <button type="button" data-jump-param="hotDvM" class="param-link param-link-hot" title="點擊調整高成交熱門門檻">≥ <span data-dyn-param="hotDvM">$3億</span>／日</button>，或登上 Yahoo／Stocktwits／Reddit 每日熱度榜（目前 <button type="button" data-jump-param="hotRescue" class="param-link param-link-hot" title="點擊切換熱門股保護開關"><span data-dyn-param="hotRescue">已開啟</span></button>）</li>
               <li>只差「市值／股價／上市月數／均量」時 → 降為待覆核，不剔除</li>
               <li>新 IPO、高波動成長股不會被誤殺</li>
               <li>不豁免 ① 的任何硬性規則</li>
@@ -835,6 +836,10 @@
               <span class="tag tag-muted shrink-0">財報重編</span>
               <span class="text-slate-600 dark:text-slate-400">近 12 個月內申報 SEC 8-K Item 4.02 財報重編，列為待覆核。</span>
             </div>
+            <div class="rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+              <span class="tag tag-muted shrink-0">資料待補</span>
+              <span class="text-slate-600 dark:text-slate-400">市值、AUM、上市日或完整 30 日線暫缺，進待覆核與臨界緩衝區分。</span>
+            </div>
           </div>
         </div>
       </div>
@@ -867,7 +872,7 @@
   </main>
 
   <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500">
-    Nora-AI 美股核心交易池篩選器 · 數據僅供參考，不構成投資建議 · <button id="btn-changelog" type="button" class="text-slate-400 hover:text-[#121317] dark:hover:text-white underline decoration-slate-300 dark:decoration-slate-700 underline-offset-4 transition-colors"><span id="footer-ver">v2.5.1</span> 更新日誌</button>
+    Nora-AI 美股核心交易池篩選器 · 數據僅供參考，不構成投資建議 · <button id="btn-changelog" type="button" class="text-slate-400 hover:text-[#121317] dark:hover:text-white underline decoration-slate-300 dark:decoration-slate-700 underline-offset-4 transition-colors"><span id="footer-ver">v2.6</span> 更新日誌</button>
   </footer>
 
   <!-- ============ Params Sheet ============ -->
@@ -1098,7 +1103,7 @@
           <img src="assets/img/logo-mark-black-32.png?v=20261206g" alt="" class="w-4 h-4 object-contain dark:hidden" />
           <img src="assets/img/logo-mark-32.png?v=20261206g" alt="" class="w-4 h-4 object-contain hidden dark:block" />
           <h3 class="text-sm font-semibold tracking-tight">版本說明與演進時間軸</h3>
-          <span id="changelog-cur" class="px-2 py-0.5 rounded-full bg-[#f4f5f7] dark:bg-[#1a1d26] text-[11px] font-medium text-[#5f6368] dark:text-slate-300">v2.5.1</span>
+          <span id="changelog-cur" class="px-2 py-0.5 rounded-full bg-[#f4f5f7] dark:bg-[#1a1d26] text-[11px] font-medium text-[#5f6368] dark:text-slate-300">v2.6</span>
         </div>
         <button id="btn-close-changelog" type="button" class="btn-icon" aria-label="關閉"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
@@ -1126,6 +1131,6 @@
   </div>
 
   <script src="assets/zh-norm.js?v=20261206x"></script>
-  <script src="assets/app.js?v=20261206ae"></script>
+  <script src="assets/app.js?v=20261206af"></script>
 </body>
 </html>

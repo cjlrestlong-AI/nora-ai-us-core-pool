@@ -16627,5 +16627,11 @@
  "SCII": {
   "checked": "2026-12-09",
   "ipoDate": "2025-11-26"
+ },
+ "AUID": {
+  "checked": "2026-12-09",
+  "lastSplit": "2023-07-10",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:8"
  }
 }

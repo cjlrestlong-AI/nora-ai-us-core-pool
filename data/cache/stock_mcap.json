@@ -258,5 +258,1877 @@
  "MMU": {
   "checked": "2026-12-08",
   "mc": null
+ },
+ "GSHR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CAII": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ATLQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CEPF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "WIW": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BTT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GGN": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ALIS": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "OIM": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RDAG": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TWLV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SCII": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NTH": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CAES": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DBL": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BOE": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EIM": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BUI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "AIIA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "XCBE": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GUG": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NCA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "AMAN": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DMII": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "HTD": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FAX": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PEO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "JACS": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MPA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "AFB": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EMD": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ERC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "HIO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GHY": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "LOVI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MMD": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "OYSE": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MEGI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "APUR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PDT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CHI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EVAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "LKSP": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ISD": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EMO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IFN": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PSBD": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TSI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CEPV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EOI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PWRL": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NPV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BGB": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NPCT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EFR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RITR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "HGLB": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "HIX": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NKX": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "AVK": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CHY": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TWN": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NBH": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EAD": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BGT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SDHI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CHAR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NMAI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NBB": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SRV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ITHA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ETJ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FWAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "THQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CEPO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CCD": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BGY": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "AESP": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "KRAQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PACH": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BMN": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SOCA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NNY": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CHW": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IGD": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IEAG": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "WENC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TDWD": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ORIQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RIV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "AACP": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IIF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BCCQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "KCHV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BLZR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PFL": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IACQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PCQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "HYI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EHI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "JGH": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MBVI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RFAM": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TEI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ASG": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "VBF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "AGD": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "INAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NMI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SABA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GSRF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TBCV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BGH": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CRAN": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SZZL": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NIM": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BLRK": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "THW": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NUW": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MUZE": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BTO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PMTR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BRW": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MLAA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RCS": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "UYSC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PGAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NML": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CIK": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EDD": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "HFRO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "JRI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DMB": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "STEW": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FFA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DHY": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "AWP": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SAAQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NHS": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GIW": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MRCO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "HVMC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "JLS": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RREV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "JCE": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BIII": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SOUL": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FDMM": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EVG": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DSAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CAF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EMF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "AEXA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EDF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FVN": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DHF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MHF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RLTY": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "WEA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BSL": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MCN": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "LPCV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ADAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MZYX": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "OBA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MXF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EOD": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SBI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MTNE": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "QUMS": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DSM": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NOEM": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "OPP": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NMT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DRDB": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FTRA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TAVI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "YICC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SCD": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PORT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NTWO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "WIA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GHXI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BWG": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PAXG": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SPE": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "LGI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PNI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IACO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "HACQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ACGC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IDE": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "JOF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CRD.A": {
+  "checked": "2026-12-09",
+  "mc": 574288588.0
+ },
+ "TVAI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DPG": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RANG": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GLO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IGA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BGX": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GLQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PCF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PGP": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SWZ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "VNME": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MESH": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PAII": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NMS": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MSD": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ECF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NAZ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DMO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CCII": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ZTR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PCM": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "APXT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TVC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PAI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ALF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CCAQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DMAA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TACH": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "AEAQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "JRS": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TDF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SPEG": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BCV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ALPX": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SAGU": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NRO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TLNC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NSAI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GDO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "HERZ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FLC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SCAT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "HEQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SHOT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RACC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TVE": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MXE": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "LEDR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FMAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RTAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EEA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CRAQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CGO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PTAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ERH": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "VLT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "JMM": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PGZ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TRAD": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IGI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DNMX": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PONO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CFND": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EWAV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MEVO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TCGX": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "QRED": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "XSLL": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IAF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RACV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TSGB": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CCIF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "LPAA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FMY": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CHPG": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TMTS": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "VGI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IGAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CHEC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "JTTT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "LFAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CEE": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "HVT.A": {
+  "checked": "2026-12-09",
+  "mc": 28435000.0
+ },
+ "OHAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IPHX": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "HYAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ARTC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ALOV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "VHCP": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SUMA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "KTN": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PNAQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BACC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GJT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SPMC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TCXB": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "AXIN": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TDAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BHV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BHAV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GJR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FVAV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IDAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CATL": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "AKO.A": {
+  "checked": "2026-12-09",
+  "mc": 11281855.0
+ },
+ "LTGR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NMP": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DMA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EVOX": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FDGX": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DGAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SAMO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BCSS": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CRAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GUAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MCGA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RFAI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NCO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MMTX": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BPAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CRD.B": {
+  "checked": "2026-12-09",
+  "mc": 210034550.0
+ },
+ "KEYY": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "QLEP": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RACD": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "KF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FXAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "JENA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "LPBB": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BDCI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "LCCC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "QADR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MYX": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IPVV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ALUB": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "WSO.B": {
+  "checked": "2026-12-09",
+  "mc": 1648866240.0
+ },
+ "CCCT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SSAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "LATA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GRF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GSRV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ISNR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "AKO.B": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "HCAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "WPAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PLUN": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FLSC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FGII": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EURK": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "XIII": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SBXE": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BEAG": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "VECA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "KRSP": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DBCA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GTEN": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MKLY": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "LAFA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PECE": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "LWAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IVAI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PYT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SVIV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FCRS": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PDCC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DAAQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "HAVA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "QSEA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PCAP": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "THEO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "YCY": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ZKP": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FIGX": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "OTAI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FSHP": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BWIV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GDL": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "WLII": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GJO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GJH": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "COPL": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "OCLT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "HCIC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ONCH": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CXII": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TVIV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PTOR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NBRG": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ACAA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "WENN": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SORN": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IRAB": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "XFLH": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "JBK": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "POLE": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ARCL": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "AACI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CLBR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EMIS": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "OSPR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "WLCO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NHIV": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GIX": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "OACC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "APMC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RIBB": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GCGR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PALO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "AACO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TRGS": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "HLXC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SCQC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "OTGA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RNGT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RCG": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "XTER": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DTSQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "WTG": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MIAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CGCF": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "VLOS": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "KBON": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "ETSS": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SIMA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BIO.B": {
+  "checked": "2026-12-09",
+  "mc": 1973688780.0
+ },
+ "ARCI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FACT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IRHO": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BRKH": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MTAK": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SSEA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NPAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BID": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FTHA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "APAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SVCC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GJP": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "OCAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GPAT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CEPS": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CAQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BSAA": {
+  "checked": "2026-12-09",
+  "mc": 7407520.0
+ },
+ "UAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TVA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "KFII": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "RNAQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BREZ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PLMK": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GPAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "EGHA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "IBAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GLED": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FJDI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "KPET": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BRTM": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "DYOR": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "NACB": {
+  "checked": "2026-12-09",
+  "mc": 1516823750.0
+ },
+ "JONE": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BRRK": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "VII": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TONT": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CAPN": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "PLCI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "SCPQ": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "TLAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "GTERA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "BIXI": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "AMAC": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "MCAH": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "FERA": {
+  "checked": "2026-12-09",
+  "mc": null
+ },
+ "CTAA": {
+  "checked": "2026-12-09",
+  "mc": null
  }
 }

@@ -4429,5 +4429,54 @@
  "ADX": {
   "date": null,
   "olderThan": "2020-12-09"
+ },
+ "OMSW": {
+  "date": "2023-03-21"
+ },
+ "SMDS": {
+  "date": "2026-12-07"
+ },
+ "BIO.B": {
+  "date": null,
+  "olderThan": "2020-12-10"
+ },
+ "UAVS": {
+  "date": null,
+  "olderThan": "2020-12-10"
+ },
+ "NACB": {
+  "date": null,
+  "olderThan": "2020-12-10"
+ },
+ "CRD.A": {
+  "date": null,
+  "olderThan": "2020-12-10"
+ },
+ "WSO.B": {
+  "date": null,
+  "olderThan": "2020-12-10"
+ },
+ "ARL": {
+  "date": null,
+  "olderThan": "2020-12-10"
+ },
+ "INFU": {
+  "date": null,
+  "olderThan": "2020-12-10"
+ },
+ "SPWR": {
+  "date": "2021-04-19"
+ },
+ "CLW": {
+  "date": null,
+  "olderThan": "2020-12-10"
+ },
+ "UIS": {
+  "date": null,
+  "olderThan": "2020-12-10"
+ },
+ "SPXX": {
+  "date": null,
+  "olderThan": "2020-12-10"
  }
 }

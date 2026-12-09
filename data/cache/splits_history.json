@@ -439,5 +439,26 @@
    "ratio": "1:150",
    "type": "reverse"
   }
+ ],
+ "IGC": [
+  {
+   "date": "2026-12-15",
+   "ratio": "1:10",
+   "type": "reverse"
+  }
+ ],
+ "AIFC": [
+  {
+   "date": "2026-12-10",
+   "ratio": "1:40",
+   "type": "reverse"
+  }
+ ],
+ "PRZO": [
+  {
+   "date": "2026-12-09",
+   "ratio": "1:20",
+   "type": "reverse"
+  }
  ]
 }

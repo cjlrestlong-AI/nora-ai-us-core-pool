@@ -16792,5 +16792,12 @@
  "SAAQ": {
   "checked": "2026-12-10",
   "ipoDate": "2026-01-28"
+ },
+ "CNEY": {
+  "checked": "2026-12-10",
+  "ipoDate": "2021-02-05",
+  "lastSplit": "2025-05-19",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:25"
  }
 }

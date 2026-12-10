@@ -460,5 +460,47 @@
    "ratio": "1:20",
    "type": "reverse"
   }
+ ],
+ "BLNK": [
+  {
+   "date": "2026-12-11",
+   "ratio": "1:30",
+   "type": "reverse"
+  }
+ ],
+ "CETX": [
+  {
+   "date": "2026-12-11",
+   "ratio": "1:6",
+   "type": "reverse"
+  }
+ ],
+ "CYPH": [
+  {
+   "date": "2026-12-11",
+   "ratio": "1:10",
+   "type": "reverse"
+  }
+ ],
+ "HPAI": [
+  {
+   "date": "2026-12-11",
+   "ratio": "1:20",
+   "type": "reverse"
+  }
+ ],
+ "JDZG": [
+  {
+   "date": "2026-12-11",
+   "ratio": "1:20",
+   "type": "reverse"
+  }
+ ],
+ "MYSZ": [
+  {
+   "date": "2026-12-11",
+   "ratio": "1:3",
+   "type": "reverse"
+  }
  ]
 }

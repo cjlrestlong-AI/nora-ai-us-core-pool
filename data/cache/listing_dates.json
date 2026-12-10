@@ -4481,5 +4481,46 @@
  },
  "AUID": {
   "date": "2021-06-14"
+ },
+ "GROW": {
+  "date": null,
+  "olderThan": "2020-12-11"
+ },
+ "TLWR": {
+  "date": "2026-04-17"
+ },
+ "GALT": {
+  "date": null,
+  "olderThan": "2020-12-11"
+ },
+ "GOVX": {
+  "date": null,
+  "olderThan": "2020-12-11"
+ },
+ "LSAK": {
+  "date": null,
+  "olderThan": "2020-12-11"
+ },
+ "ASYS": {
+  "date": null,
+  "olderThan": "2020-12-11"
+ },
+ "DTSS": {
+  "date": null,
+  "olderThan": "2020-12-11"
+ },
+ "PPIH": {
+  "date": null,
+  "olderThan": "2020-12-11"
+ },
+ "MCGA": {
+  "date": "2025-07-25"
+ },
+ "CODX": {
+  "date": "2026-01-02"
+ },
+ "HIO": {
+  "date": null,
+  "olderThan": "2020-12-11"
  }
 }

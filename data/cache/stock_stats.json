@@ -16888,5 +16888,11 @@
  "XFLH": {
   "checked": "2026-12-11",
   "ipoDate": "2026-02-12"
+ },
+ "AIIO": {
+  "checked": "2026-12-11",
+  "lastSplit": "2026-11-06",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:25"
  }
 }

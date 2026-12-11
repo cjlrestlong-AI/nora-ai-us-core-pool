@@ -16799,5 +16799,94 @@
   "lastSplit": "2025-05-19",
   "lastSplitType": "reverse",
   "lastSplitRatio": "1:25"
+ },
+ "BIOA": {
+  "checked": "2026-12-11",
+  "ipoDate": "2024-09-26"
+ },
+ "ARCT": {
+  "checked": "2026-12-11"
+ },
+ "BKTI": {
+  "checked": "2026-12-11",
+  "lastSplit": "2023-04-24",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:5"
+ },
+ "EH": {
+  "checked": "2026-12-11",
+  "ipoDate": "2019-12-12"
+ },
+ "ACIU": {
+  "checked": "2026-12-11",
+  "ipoDate": "2016-09-23"
+ },
+ "VRA": {
+  "checked": "2026-12-11",
+  "ipoDate": "2010-10-21"
+ },
+ "RCT": {
+  "checked": "2026-12-11",
+  "ipoDate": "2025-03-21",
+  "lastSplit": "2026-11-17",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:100"
+ },
+ "VUZI": {
+  "checked": "2026-12-11",
+  "lastSplit": "2013-02-06",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:75"
+ },
+ "SLNH": {
+  "checked": "2026-12-11",
+  "lastSplit": "2023-10-16",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:25"
+ },
+ "RC": {
+  "checked": "2026-12-11",
+  "lastSplit": "2026-12-08",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:10"
+ },
+ "NCT": {
+  "checked": "2026-12-11",
+  "ipoDate": "2025-03-28",
+  "lastSplit": "2026-11-16",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:8"
+ },
+ "APUS": {
+  "checked": "2026-12-11",
+  "ipoDate": "2025-05-09",
+  "lastSplit": "2026-07-24",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:10"
+ },
+ "YXT": {
+  "checked": "2026-12-11",
+  "ipoDate": "2024-08-16",
+  "lastSplit": "2026-07-14",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:10"
+ },
+ "NXL": {
+  "checked": "2026-12-11",
+  "ipoDate": "2022-09-16",
+  "lastSplit": "2026-08-31",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:30"
+ },
+ "JUNS": {
+  "checked": "2026-12-11",
+  "ipoDate": "2024-12-03",
+  "lastSplit": "2026-08-07",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:75"
+ },
+ "XFLH": {
+  "checked": "2026-12-11",
+  "ipoDate": "2026-02-12"
  }
 }

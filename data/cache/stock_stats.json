@@ -16897,5 +16897,15 @@
  },
  "SELF": {
   "checked": "2026-12-12"
+ },
+ "BLNK": {
+  "checked": "2026-12-12",
+  "lastSplit": "2026-12-11",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:30"
+ },
+ "HCAC": {
+  "checked": "2026-12-12",
+  "ipoDate": "2025-11-21"
  }
 }

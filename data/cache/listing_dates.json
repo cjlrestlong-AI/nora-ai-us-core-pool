@@ -4538,5 +4538,9 @@
  "AIIO": {
   "date": null,
   "olderThan": "2020-12-12"
+ },
+ "SELF": {
+  "date": null,
+  "olderThan": "2020-12-13"
  }
 }

@@ -556,13 +556,13 @@
         </div>
       </div>
 
-      <!-- Three-Column Interactive Classification Matrix -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Four-Column Interactive Classification Matrix -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <div class="card p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-semibold tracking-tight">按交易所（Exchange）</h3>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">點擊交易所即可篩選下方全量列表</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">點擊交易所即時篩選</p>
             </div>
             <span id="cat-ex-cnt" class="text-[11px] text-slate-400 tabular-nums"></span>
           </div>
@@ -572,8 +572,8 @@
         <div class="card p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-semibold tracking-tight">按市場大類（Asset Class）</h3>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">股票、ETF、特殊證券與 OTC 互斥分類（總計 100%）</p>
+              <h3 class="text-sm font-semibold tracking-tight">按市場大類</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">股票正股、ETF、特殊證券、OTC 場外</p>
             </div>
             <span id="cat-class-cnt" class="text-[11px] text-slate-400 tabular-nums"></span>
           </div>
@@ -583,8 +583,19 @@
         <div class="card p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-semibold tracking-tight">按細分領域（Sector / ETF 主題）</h3>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">個股 12 大產業板塊 ＋ ETF 資產／主題分類</p>
+              <h3 class="text-sm font-semibold tracking-tight">按細分分類</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">普通股、各類 ETF、ADR、SPAC、權證、特別股等</p>
+            </div>
+            <span id="cat-sub-cnt" class="text-[11px] text-slate-400 tabular-nums"></span>
+          </div>
+          <div id="cat-by-sub" class="space-y-1.5 max-h-[340px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold tracking-tight">按產業／主題領域</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">個股 12 大板塊 ＋ ETF 資產／主題</p>
             </div>
             <span id="cat-sector-cnt" class="text-[11px] text-slate-400 tabular-nums"></span>
           </div>
@@ -597,13 +608,14 @@
         <div class="flex flex-col lg:flex-row lg:items-center gap-2.5">
           <div class="relative flex-1 min-w-0">
             <svg viewBox="0 0 24 24" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="cat-search" type="search" autocomplete="off" placeholder="搜尋代碼、中／英文名稱、細分行業或交易所（支援繁簡體）…" class="input pl-10" />
+            <input id="cat-search" type="search" autocomplete="off" placeholder="搜尋代碼、中／英文名稱、細分分類、行業或交易所（支援繁簡體）…" class="input pl-10" />
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <select id="cat-f-ex" class="select text-xs" aria-label="篩選交易所"><option value="all">全部交易所</option></select>
             <select id="cat-f-class" class="select text-xs" aria-label="篩選市場大類"><option value="all">全部市場大類</option></select>
-            <select id="cat-f-sector" class="select text-xs" aria-label="篩選細分領域"><option value="all">全部細分領域</option></select>
-            <select id="cat-f-ind" class="select text-xs max-w-[200px]" aria-label="篩選細分行業"><option value="all">全部細分行業</option></select>
+            <select id="cat-f-sub" class="select text-xs" aria-label="篩選細分分類"><option value="all">全部細分分類</option></select>
+            <select id="cat-f-sector" class="select text-xs" aria-label="篩選產業領域"><option value="all">全部產業領域</option></select>
+            <select id="cat-f-ind" class="select text-xs max-w-[190px]" aria-label="篩選細分行業"><option value="all">全部細分行業</option></select>
             <select id="cat-f-status" class="select text-xs" aria-label="篩選目前判定">
               <option value="all">全部判定狀態</option>
               <option value="admit">符合准入</option>
@@ -634,9 +646,10 @@
               <tr>
                 <th class="py-2.5 px-3 text-left font-medium w-24">代碼</th>
                 <th class="py-2.5 px-3 text-left font-medium">名稱 / 標籤</th>
-                <th class="py-2.5 px-3 text-left font-medium w-32">市場大類</th>
+                <th class="py-2.5 px-3 text-left font-medium w-24">市場大類</th>
+                <th class="py-2.5 px-3 text-left font-medium w-32">細分分類</th>
                 <th class="py-2.5 px-3 text-left font-medium w-28">交易所</th>
-                <th class="py-2.5 px-3 text-left font-medium">細分領域 / 行業</th>
+                <th class="py-2.5 px-3 text-left font-medium">產業領域 / 行業</th>
                 <th class="py-2.5 px-3 text-right font-medium w-24">市值 / AUM</th>
                 <th class="py-2.5 px-3 text-right font-medium w-28">30 日均成交額</th>
                 <th class="py-2.5 px-3 text-right font-medium w-20">最新價</th>
@@ -1252,6 +1265,6 @@
   </div>
 
   <script src="assets/zh-norm.js?v=20261206x"></script>
-  <script src="assets/app.js?v=20261214a"></script>
+  <script src="assets/app.js?v=20261214b"></script>
 </body>
 </html>

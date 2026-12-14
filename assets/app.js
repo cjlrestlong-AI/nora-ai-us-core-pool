@@ -122,7 +122,7 @@
     ixicFiltered: [],
     ixicFilters: { q: '', status: 'excl', reason: 'all', sort: 'dv', page: 1, pageSize: 50 },
     catalogFiltered: [],
-    catalogFilters: { q: '', ex: 'all', cls: 'all', sector: 'all', ind: 'all', status: 'all', sort: 'dv', page: 1, pageSize: 100 },
+    catalogFilters: { q: '', ex: 'all', cls: 'all', sub: 'all', sector: 'all', ind: 'all', status: 'all', sort: 'dv', page: 1, pageSize: 100 },
     specFiltered: [],
     specFilters: { type: 'all', ex: 'all', q: '', page: 1, pageSize: 50 },
     exclDrill: { asset: 'stock', label: '', mode: 'sole', q: '', page: 1, pageSize: 50, filtered: [] },
@@ -1543,22 +1543,30 @@
     const isOtc = RE_OTC_SYM.test(it.s);
     const isSpac = !isEtf && (it.sic === '6770' || RE_SPAC.test(nameAll));
     const isLevEtf = isEtf && RE_ETF_BLOCKED.test(`${it.s} ${nameAll} ${it.cat || ''}`);
+    const isSpecial = !isEtf && ['preferred', 'warrant', 'unit', 'notes', 'right'].includes(it.st);
 
     const exLabel = it.ex === 'F' ? '其他交易所 (F)' : (it.ex || '未標記／場外');
 
-    let marketClass = '普通股';
-    if (isOtc) marketClass = 'OTC 場外代號';
+    // 市場大類：股票正股 / ETF / 特殊證券 / OTC 場外（互斥 100%）
+    let marketClass = '股票正股';
+    if (isOtc) marketClass = 'OTC 場外';
+    else if (isEtf) marketClass = 'ETF';
+    else if (isSpecial) marketClass = '特殊證券';
+
+    // 細分分類：普通股、ETF（一般/槓桿反向/虛擬資產）、ADR、SPAC、特別股、權證、單位股、債券票據、供股權、OTC 場外代號
+    let subClass = '普通股';
+    if (isOtc) subClass = 'OTC 場外代號';
     else if (isEtf) {
-      if (e.isVa) marketClass = 'ETF（虛擬資產）';
-      else if (isLevEtf) marketClass = 'ETF（槓桿／反向／ETN）';
-      else marketClass = 'ETF（一般）';
-    } else if (it.st === 'preferred') marketClass = 'Preferred 特別股';
-    else if (it.st === 'warrant') marketClass = 'Warrant 權證';
-    else if (it.st === 'unit') marketClass = 'Unit 單位股';
-    else if (it.st === 'notes') marketClass = '債券／票據';
-    else if (it.st === 'right') marketClass = 'Rights 供股權';
-    else if (it.st === 'adr') marketClass = 'ADR（存託憑證）';
-    else if (isSpac) marketClass = 'SPAC 殼股';
+      if (e.isVa) subClass = 'ETF（虛擬資產）';
+      else if (isLevEtf) subClass = 'ETF（槓桿／反向／ETN）';
+      else subClass = 'ETF（一般）';
+    } else if (it.st === 'preferred') subClass = 'Preferred 特別股';
+    else if (it.st === 'warrant') subClass = 'Warrant 權證';
+    else if (it.st === 'unit') subClass = 'Unit 單位股';
+    else if (it.st === 'notes') subClass = '債券／票據';
+    else if (it.st === 'right') subClass = 'Rights 供股權';
+    else if (it.st === 'adr') subClass = 'ADR（存託憑證）';
+    else if (isSpac) subClass = 'SPAC 殼股';
 
     let sectorLabel = '';
     if (isEtf) {
@@ -1577,7 +1585,7 @@
     }
 
     const indLabel = it.ind || (isEtf ? sectorLabel.replace(/^ETF — /, '') : '未分類');
-    e._cat = { exLabel, marketClass, sectorLabel, indLabel };
+    e._cat = { exLabel, marketClass, subClass, sectorLabel, indLabel };
     return e._cat;
   }
 
@@ -1604,6 +1612,7 @@
     return {
       byEx: agg((e) => classifyCatalog(e).exLabel),
       byClass: agg((e) => classifyCatalog(e).marketClass),
+      bySub: agg((e) => classifyCatalog(e).subClass),
       bySector: agg((e) => classifyCatalog(e).sectorLabel),
     };
   }
@@ -1647,10 +1656,12 @@
     const stats = buildCatalogStats(all);
     if ($('#cat-ex-cnt')) $('#cat-ex-cnt').textContent = `${stats.byEx.length} 類`;
     if ($('#cat-class-cnt')) $('#cat-class-cnt').textContent = `${stats.byClass.length} 類`;
+    if ($('#cat-sub-cnt')) $('#cat-sub-cnt').textContent = `${stats.bySub.length} 類`;
     if ($('#cat-sector-cnt')) $('#cat-sector-cnt').textContent = `${stats.bySector.length} 類`;
 
     renderCatalogBreakdown('#cat-by-ex', stats.byEx, totalAll, f.ex, 'cat-ex', 'bg-sky-500');
     renderCatalogBreakdown('#cat-by-class', stats.byClass, totalAll, f.cls, 'cat-class', 'bg-indigo-500');
+    renderCatalogBreakdown('#cat-by-sub', stats.bySub, totalAll, f.sub, 'cat-sub', 'bg-violet-500');
     renderCatalogBreakdown('#cat-by-sector', stats.bySector, totalAll, f.sector, 'cat-sector', 'bg-emerald-500');
 
     // 同步下拉選單選項（保留目前選取）
@@ -1664,9 +1675,10 @@
     };
     fillSelect('#cat-f-ex', '全部交易所', stats.byEx, f.ex);
     fillSelect('#cat-f-class', '全部市場大類', stats.byClass, f.cls);
-    fillSelect('#cat-f-sector', '全部細分領域', stats.bySector, f.sector);
+    fillSelect('#cat-f-sub', '全部細分分類', stats.bySub, f.sub);
+    fillSelect('#cat-f-sector', '全部產業領域', stats.bySector, f.sector);
 
-    // 細分行業下拉（依目前所選細分領域聯動）
+    // 細分行業下拉（依目前所選產業領域聯動）
     const indMap = new Map();
     for (const e of all) {
       const c = classifyCatalog(e);
@@ -1686,6 +1698,7 @@
       const c = classifyCatalog(e);
       if (f.ex !== 'all' && c.exLabel !== f.ex) return false;
       if (f.cls !== 'all' && c.marketClass !== f.cls) return false;
+      if (f.sub !== 'all' && c.subClass !== f.sub) return false;
       if (f.sector !== 'all' && c.sectorLabel !== f.sector) return false;
       if (f.ind !== 'all' && c.indLabel !== f.ind) return false;
       if (f.status === 'dedupe' && !e.deduped) return false;
@@ -1701,6 +1714,7 @@
           || cnNorm(it).includes(q)
           || c.exLabel.toLowerCase().includes(q)
           || c.marketClass.toLowerCase().includes(q)
+          || c.subClass.toLowerCase().includes(q)
           || c.sectorLabel.toLowerCase().includes(q)
           || c.indLabel.toLowerCase().includes(q);
         if (!hit) return false;
@@ -1718,8 +1732,9 @@
     // 顯示目前啟用的篩選標籤
     const pills = [];
     if (f.ex !== 'all') pills.push(`<span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">交易所：${esc(f.ex)}</span>`);
-    if (f.cls !== 'all') pills.push(`<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">大類：${esc(f.cls)}</span>`);
-    if (f.sector !== 'all') pills.push(`<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">領域：${esc(f.sector)}</span>`);
+    if (f.cls !== 'all') pills.push(`<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">市場大類：${esc(f.cls)}</span>`);
+    if (f.sub !== 'all') pills.push(`<span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300">細分分類：${esc(f.sub)}</span>`);
+    if (f.sector !== 'all') pills.push(`<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">產業領域：${esc(f.sector)}</span>`);
     if (f.ind !== 'all') pills.push(`<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">行業：${esc(f.ind)}</span>`);
     if ($('#cat-active-pills')) {
       $('#cat-active-pills').innerHTML = pills.length ? pills.join('') : '<span>目前顯示全市場全部標的（點擊上方任一分類卡片可即時交叉篩選）</span>';
@@ -1738,7 +1753,7 @@
     $('#cat-next').disabled = f.page >= maxPage;
 
     if (!slice.length) {
-      tbody.innerHTML = '<tr><td colspan="9" class="py-10 text-center text-slate-400">查無符合條件的全市場標的</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" class="py-10 text-center text-slate-400">查無符合條件的全市場標的</td></tr>';
       return;
     }
 
@@ -1765,16 +1780,17 @@
         </td>
         <td class="py-2 px-3">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" data-open="${esc(it.s)}" class="text-left text-slate-800 dark:text-slate-100 hover:text-brand truncate max-w-[200px]" title="${esc(it.n || it.s)}">${esc(it.cn || it.n || it.s)}</button>
+            <button type="button" data-open="${esc(it.s)}" class="text-left text-slate-800 dark:text-slate-100 hover:text-brand truncate max-w-[190px]" title="${esc(it.n || it.s)}">${esc(it.cn || it.n || it.s)}</button>
             ${tags}
           </div>
-          ${it.cn ? `<div class="text-[11px] text-slate-400 truncate max-w-[230px]">${esc(it.n || '')}</div>` : ''}
+          ${it.cn ? `<div class="text-[11px] text-slate-400 truncate max-w-[220px]">${esc(it.n || '')}</div>` : ''}
         </td>
-        <td class="py-2 px-3 whitespace-nowrap text-slate-700 dark:text-slate-200">${esc(c.marketClass)}</td>
+        <td class="py-2 px-3 whitespace-nowrap font-medium text-slate-800 dark:text-slate-100">${esc(c.marketClass)}</td>
+        <td class="py-2 px-3 whitespace-nowrap text-slate-600 dark:text-slate-300">${esc(c.subClass)}</td>
         <td class="py-2 px-3 whitespace-nowrap text-slate-600 dark:text-slate-300">${esc(c.exLabel)}</td>
         <td class="py-2 px-3">
-          <div class="text-slate-700 dark:text-slate-200 truncate max-w-[210px]" title="${esc(c.sectorLabel)}">${esc(c.sectorLabel)}</div>
-          ${c.indLabel && c.indLabel !== '未分類' ? `<div class="text-[11px] text-slate-400 truncate max-w-[210px]" title="${esc(c.indLabel)}">${esc(c.indLabel)}</div>` : ''}
+          <div class="text-slate-700 dark:text-slate-200 truncate max-w-[200px]" title="${esc(c.sectorLabel)}">${esc(c.sectorLabel)}</div>
+          ${c.indLabel && c.indLabel !== '未分類' ? `<div class="text-[11px] text-slate-400 truncate max-w-[200px]" title="${esc(c.indLabel)}">${esc(c.indLabel)}</div>` : ''}
         </td>
         <td class="py-2 px-3 text-right tabular-nums text-slate-700 dark:text-slate-200">${fmtSize(e.sizeUsd)}</td>
         <td class="py-2 px-3 text-right tabular-nums font-medium text-slate-800 dark:text-slate-100">${fmtDv(it.dv)}</td>
@@ -1798,9 +1814,9 @@
         '中文名稱': it.cn || '',
         '英文名稱': it.n || '',
         '市場大類': c.marketClass,
-        '證券子類': it.st || '',
+        '細分分類': c.subClass,
         '交易所': c.exLabel,
-        '所屬板塊/細分領域': c.sectorLabel,
+        '產業／主題領域': c.sectorLabel,
         '細分行業': c.indLabel === '未分類' ? '' : c.indLabel,
         '國家/地區': it.ctry || '',
         '收盤價(USD)': it.px ?? '',
@@ -1837,7 +1853,8 @@
       });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(stats.byEx.map(statRow('交易所'))), '按交易所統計');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(stats.byClass.map(statRow('市場大類'))), '按市場大類統計');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(stats.bySector.map(statRow('細分領域'))), '按細分領域統計');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(stats.bySub.map(statRow('細分分類'))), '按細分分類統計');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(stats.bySector.map(statRow('產業／主題領域'))), '按產業領域統計');
     }
 
     const asOf = state.meta?.asOf || 'export';
@@ -1845,7 +1862,7 @@
       ? `Nora-AI全市場分類_篩選_${source.length}檔_${asOf}.xlsx`
       : `Nora-AI全市場分類清單_${source.length}檔_${asOf}.xlsx`;
     XLSX.writeFile(wb, fname);
-    toast(onlyFiltered ? `已匯出篩選結果 Excel（${source.length.toLocaleString()} 檔）` : `已匯出全市場 Excel（${source.length.toLocaleString()} 檔，共 4 張工作表）`, 'ok');
+    toast(onlyFiltered ? `已匯出篩選結果 Excel（${source.length.toLocaleString()} 檔）` : `已匯出全市場 Excel（${source.length.toLocaleString()} 檔，共 5 張工作表）`, 'ok');
   }
 
   // =========================================================================
@@ -3577,12 +3594,13 @@
     });
     $('#cat-f-ex')?.addEventListener('change', (e) => { state.catalogFilters.ex = e.target.value; state.catalogFilters.page = 1; renderCatalogView(); });
     $('#cat-f-class')?.addEventListener('change', (e) => { state.catalogFilters.cls = e.target.value; state.catalogFilters.page = 1; renderCatalogView(); });
+    $('#cat-f-sub')?.addEventListener('change', (e) => { state.catalogFilters.sub = e.target.value; state.catalogFilters.page = 1; renderCatalogView(); });
     $('#cat-f-sector')?.addEventListener('change', (e) => { state.catalogFilters.sector = e.target.value; state.catalogFilters.ind = 'all'; state.catalogFilters.page = 1; renderCatalogView(); });
     $('#cat-f-ind')?.addEventListener('change', (e) => { state.catalogFilters.ind = e.target.value; state.catalogFilters.page = 1; renderCatalogView(); });
     $('#cat-f-status')?.addEventListener('change', (e) => { state.catalogFilters.status = e.target.value; state.catalogFilters.page = 1; renderCatalogView(); });
     $('#cat-sort')?.addEventListener('change', (e) => { state.catalogFilters.sort = e.target.value; state.catalogFilters.page = 1; renderCatalogView(); });
     $('#cat-reset')?.addEventListener('click', () => {
-      Object.assign(state.catalogFilters, { q: '', ex: 'all', cls: 'all', sector: 'all', ind: 'all', status: 'all', sort: 'dv', page: 1 });
+      Object.assign(state.catalogFilters, { q: '', ex: 'all', cls: 'all', sub: 'all', sector: 'all', ind: 'all', status: 'all', sort: 'dv', page: 1 });
       if ($('#cat-search')) $('#cat-search').value = '';
       renderCatalogView();
     });
@@ -3599,6 +3617,14 @@
       if (!btn) return;
       const val = btn.dataset.catClass;
       state.catalogFilters.cls = state.catalogFilters.cls === val ? 'all' : val;
+      state.catalogFilters.page = 1;
+      renderCatalogView();
+    });
+    $('#cat-by-sub')?.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-cat-sub]');
+      if (!btn) return;
+      const val = btn.dataset.catSub;
+      state.catalogFilters.sub = state.catalogFilters.sub === val ? 'all' : val;
       state.catalogFilters.page = 1;
       renderCatalogView();
     });

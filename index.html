@@ -45,6 +45,7 @@
         <button data-nav="hot" class="nav-btn inline-flex items-center gap-1.5"><img src="assets/img/icon-hot.svg" alt="" class="w-4 h-4 shrink-0" />熱門股票區</button>
         <button data-nav="va" class="nav-btn inline-flex items-center gap-1.5"><img src="assets/img/icon-va.svg" alt="" class="w-4 h-4 shrink-0" />虛擬資產</button>
         <button data-nav="ixic" class="nav-btn">納指對照</button>
+        <button data-nav="catalog" class="nav-btn">全市場分類</button>
         <button data-nav="cal" class="nav-btn">交易月曆</button>
         <button data-nav="excl" class="nav-btn">排除分析</button>
         <button data-nav="rules" class="nav-btn">篩選規則</button>
@@ -67,6 +68,7 @@
       <button data-nav="hot" class="nav-btn inline-flex items-center gap-1.5"><img src="assets/img/icon-hot.svg" alt="" class="w-3.5 h-3.5 shrink-0" />熱門股票區</button>
       <button data-nav="va" class="nav-btn inline-flex items-center gap-1.5"><img src="assets/img/icon-va.svg" alt="" class="w-3.5 h-3.5 shrink-0" />虛擬資產</button>
       <button data-nav="ixic" class="nav-btn">納指對照</button>
+      <button data-nav="catalog" class="nav-btn">全市場分類</button>
       <button data-nav="cal" class="nav-btn">交易月曆</button>
       <button data-nav="excl" class="nav-btn">排除分析</button>
       <button data-nav="rules" class="nav-btn">篩選規則</button>
@@ -535,6 +537,125 @@
       </div>
     </section>
 
+    <!-- ============ VIEW: 全市場分類總覽（全部 13,000+ 檔標的） ============ -->
+    <section id="view-catalog" class="hidden space-y-5">
+      <div class="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-indigo-200/80 dark:border-indigo-900/60 bg-gradient-to-r from-indigo-50/70 via-white to-white dark:from-indigo-950/25 dark:via-[#11131a] dark:to-[#11131a]">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-lg font-semibold tracking-tight">全市場分類總覽（交易市場、市場大類與細分領域）</h2>
+            <span id="cat-total-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">全量 – 檔</span>
+          </div>
+          <p class="text-sm text-[#5f6368] dark:text-slate-400">零預篩完整列示全市場所有證券（含普通股、ADR、ETF、SPAC、特別股、權證、單位股、債券票據與 OTC 場外代號），支援點擊下方任一交易所、市場大類或細分領域即時篩選並匯出全量 Excel。</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <button id="cat-export-all" type="button" class="btn-primary text-xs">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            匯出全市場 Excel（<span id="cat-export-cnt">–</span> 檔）
+          </button>
+          <button id="cat-export-filtered" type="button" class="btn-ghost text-xs" title="僅匯出目前篩選條件下的明細">匯出目前篩選</button>
+        </div>
+      </div>
+
+      <!-- Three-Column Interactive Classification Matrix -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold tracking-tight">按交易所（Exchange）</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">點擊交易所即可篩選下方全量列表</p>
+            </div>
+            <span id="cat-ex-cnt" class="text-[11px] text-slate-400 tabular-nums"></span>
+          </div>
+          <div id="cat-by-ex" class="space-y-1.5 max-h-[340px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold tracking-tight">按市場大類（Asset Class）</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">股票、ETF、特殊證券與 OTC 互斥分類（總計 100%）</p>
+            </div>
+            <span id="cat-class-cnt" class="text-[11px] text-slate-400 tabular-nums"></span>
+          </div>
+          <div id="cat-by-class" class="space-y-1.5 max-h-[340px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold tracking-tight">按細分領域（Sector / ETF 主題）</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">個股 12 大產業板塊 ＋ ETF 資產／主題分類</p>
+            </div>
+            <span id="cat-sector-cnt" class="text-[11px] text-slate-400 tabular-nums"></span>
+          </div>
+          <div id="cat-by-sector" class="space-y-1.5 max-h-[340px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Catalog Filter Toolbar -->
+      <div class="card p-3 sm:p-4 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-2.5">
+          <div class="relative flex-1 min-w-0">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="cat-search" type="search" autocomplete="off" placeholder="搜尋代碼、中／英文名稱、細分行業或交易所（支援繁簡體）…" class="input pl-10" />
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="cat-f-ex" class="select text-xs" aria-label="篩選交易所"><option value="all">全部交易所</option></select>
+            <select id="cat-f-class" class="select text-xs" aria-label="篩選市場大類"><option value="all">全部市場大類</option></select>
+            <select id="cat-f-sector" class="select text-xs" aria-label="篩選細分領域"><option value="all">全部細分領域</option></select>
+            <select id="cat-f-ind" class="select text-xs max-w-[200px]" aria-label="篩選細分行業"><option value="all">全部細分行業</option></select>
+            <select id="cat-f-status" class="select text-xs" aria-label="篩選目前判定">
+              <option value="all">全部判定狀態</option>
+              <option value="admit">符合准入</option>
+              <option value="review">待覆核</option>
+              <option value="reject">已剔除</option>
+              <option value="dedupe">多類別去重</option>
+            </select>
+            <select id="cat-sort" class="select text-xs" aria-label="排序方式">
+              <option value="dv">按 30 日均成交額</option>
+              <option value="size">按市值／AUM</option>
+              <option value="symbol">按代碼 A→Z</option>
+              <option value="chg">按當日漲跌</option>
+            </select>
+            <button id="cat-reset" type="button" class="btn-ghost text-xs">重設篩選</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
+          <div id="cat-active-pills" class="flex items-center gap-1.5 flex-wrap text-slate-500 dark:text-slate-400"></div>
+          <span id="cat-result-count" class="text-slate-500 tabular-nums ml-auto"></span>
+        </div>
+      </div>
+
+      <!-- Full-Market Catalog Table (All 13,000+ rows paginated) -->
+      <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-50/80 dark:bg-slate-900/60 text-slate-500 border-b border-slate-200/80 dark:border-slate-800">
+              <tr>
+                <th class="py-2.5 px-3 text-left font-medium w-24">代碼</th>
+                <th class="py-2.5 px-3 text-left font-medium">名稱 / 標籤</th>
+                <th class="py-2.5 px-3 text-left font-medium w-32">市場大類</th>
+                <th class="py-2.5 px-3 text-left font-medium w-28">交易所</th>
+                <th class="py-2.5 px-3 text-left font-medium">細分領域 / 行業</th>
+                <th class="py-2.5 px-3 text-right font-medium w-24">市值 / AUM</th>
+                <th class="py-2.5 px-3 text-right font-medium w-28">30 日均成交額</th>
+                <th class="py-2.5 px-3 text-right font-medium w-20">最新價</th>
+                <th class="py-2.5 px-3 text-left font-medium w-28">目前判定</th>
+              </tr>
+            </thead>
+            <tbody id="cat-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
+          </table>
+        </div>
+        <div class="px-4 py-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+          <span id="cat-page-info"></span>
+          <div class="flex items-center gap-1.5">
+            <button id="cat-prev" type="button" class="btn-ghost text-xs px-3 py-1">上一頁</button>
+            <button id="cat-next" type="button" class="btn-ghost text-xs px-3 py-1">下一頁</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ VIEW: 三地官方交易月曆 ============ -->
     <section id="view-cal" class="hidden space-y-5">
       <div class="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -872,7 +993,7 @@
   </main>
 
   <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500">
-    Nora-AI 美股核心交易池篩選器 · 數據僅供參考，不構成投資建議 · <button id="btn-changelog" type="button" class="text-slate-400 hover:text-[#121317] dark:hover:text-white underline decoration-slate-300 dark:decoration-slate-700 underline-offset-4 transition-colors"><span id="footer-ver">v2.6</span> 更新日誌</button>
+    Nora-AI 美股核心交易池篩選器 · 數據僅供參考，不構成投資建議 · <button id="btn-changelog" type="button" class="text-slate-400 hover:text-[#121317] dark:hover:text-white underline decoration-slate-300 dark:decoration-slate-700 underline-offset-4 transition-colors"><span id="footer-ver">v2.7</span> 更新日誌</button>
   </footer>
 
   <!-- ============ Params Sheet ============ -->
@@ -1103,7 +1224,7 @@
           <img src="assets/img/logo-mark-black-32.png?v=20261206g" alt="" class="w-4 h-4 object-contain dark:hidden" />
           <img src="assets/img/logo-mark-32.png?v=20261206g" alt="" class="w-4 h-4 object-contain hidden dark:block" />
           <h3 class="text-sm font-semibold tracking-tight">版本說明與演進時間軸</h3>
-          <span id="changelog-cur" class="px-2 py-0.5 rounded-full bg-[#f4f5f7] dark:bg-[#1a1d26] text-[11px] font-medium text-[#5f6368] dark:text-slate-300">v2.6</span>
+          <span id="changelog-cur" class="px-2 py-0.5 rounded-full bg-[#f4f5f7] dark:bg-[#1a1d26] text-[11px] font-medium text-[#5f6368] dark:text-slate-300">v2.7</span>
         </div>
         <button id="btn-close-changelog" type="button" class="btn-icon" aria-label="關閉"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
@@ -1131,6 +1252,6 @@
   </div>
 
   <script src="assets/zh-norm.js?v=20261206x"></script>
-  <script src="assets/app.js?v=20261206af"></script>
+  <script src="assets/app.js?v=20261214a"></script>
 </body>
 </html>

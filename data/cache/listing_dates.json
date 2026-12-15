@@ -4546,5 +4546,46 @@
  "BLNK": {
   "date": null,
   "olderThan": "2020-12-13"
+ },
+ "BZAI": {
+  "date": "2022-01-31"
+ },
+ "VRXA": {
+  "date": "2024-09-30"
+ },
+ "NEWT": {
+  "date": null,
+  "olderThan": "2020-12-16"
+ },
+ "DUOT": {
+  "date": null,
+  "olderThan": "2020-12-16"
+ },
+ "OPI": {
+  "date": "2026-06-18"
+ },
+ "TROO": {
+  "date": null,
+  "olderThan": "2020-12-16"
+ },
+ "HWBK": {
+  "date": null,
+  "olderThan": "2020-12-16"
+ },
+ "AIOK": {
+  "date": "2026-10-09"
+ },
+ "XLAB": {
+  "date": "2025-08-20"
+ },
+ "AASE": {
+  "date": "2021-04-22"
+ },
+ "FSSL": {
+  "date": null,
+  "olderThan": "2020-12-16"
+ },
+ "PPCB": {
+  "date": "2025-01-29"
  }
 }

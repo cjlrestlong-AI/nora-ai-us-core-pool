@@ -551,5 +551,19 @@
    "ratio": "1:83",
    "type": "reverse"
   }
+ ],
+ "IRE": [
+  {
+   "date": "2026-12-22",
+   "ratio": "1:30",
+   "type": "reverse"
+  }
+ ],
+ "BGL": [
+  {
+   "date": "2026-12-15",
+   "ratio": "1:20",
+   "type": "reverse"
+  }
  ]
 }

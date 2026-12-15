@@ -16907,5 +16907,219 @@
  "HCAC": {
   "checked": "2026-12-12",
   "ipoDate": "2025-11-21"
+ },
+ "NACB": {
+  "checked": "2026-12-15",
+  "lastSplit": "2026-12-08",
+  "lastSplitType": "forward",
+  "lastSplitRatio": "5.239:1"
+ },
+ "TMCI": {
+  "checked": "2026-12-15",
+  "ipoDate": "2021-04-23"
+ },
+ "VRXA": {
+  "checked": "2026-12-15"
+ },
+ "OPI": {
+  "checked": "2026-12-15"
+ },
+ "TROO": {
+  "checked": "2026-12-15",
+  "lastSplit": "2016-01-25",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:4"
+ },
+ "LWAY": {
+  "checked": "2026-12-15",
+  "ipoDate": "1987-09-29",
+  "lastSplit": "2006-08-16",
+  "lastSplitType": "forward",
+  "lastSplitRatio": "2:1"
+ },
+ "HWBK": {
+  "checked": "2026-12-15",
+  "lastSplit": "2023-06-14",
+  "lastSplitType": "forward",
+  "lastSplitRatio": "1.04:1"
+ },
+ "PLX": {
+  "checked": "2026-12-15",
+  "ipoDate": "1998-05-15",
+  "lastSplit": "2019-12-20",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:10"
+ },
+ "NEWT": {
+  "checked": "2026-12-15",
+  "lastSplit": "2014-10-23",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:5"
+ },
+ "EBS": {
+  "checked": "2026-12-15",
+  "ipoDate": "2006-11-15"
+ },
+ "IMMR": {
+  "checked": "2026-12-15",
+  "ipoDate": "1999-11-12"
+ },
+ "ARTV": {
+  "checked": "2026-12-15",
+  "ipoDate": "2024-07-19"
+ },
+ "VOGX": {
+  "checked": "2026-12-15",
+  "ipoDate": "2026-08-12"
+ },
+ "FCAP": {
+  "checked": "2026-12-15",
+  "ipoDate": "1999-01-04",
+  "lastSplit": "2006-07-17",
+  "lastSplitType": "forward",
+  "lastSplitRatio": "1.1:1"
+ },
+ "QUIK": {
+  "checked": "2026-12-15",
+  "ipoDate": "1997-07-11",
+  "lastSplit": "2019-12-24",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:14"
+ },
+ "ABEO": {
+  "checked": "2026-12-15",
+  "ipoDate": "1980-09-19",
+  "lastSplit": "2022-07-05",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:25"
+ },
+ "XLAB": {
+  "checked": "2026-12-15"
+ },
+ "ASBH": {
+  "checked": "2026-12-15",
+  "ipoDate": "2026-09-16"
+ },
+ "ONL": {
+  "checked": "2026-12-15"
+ },
+ "OSS": {
+  "checked": "2026-12-15",
+  "ipoDate": "2018-02-01"
+ },
+ "ESYN": {
+  "checked": "2026-12-15",
+  "lastSplit": "2025-02-24",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:5"
+ },
+ "SSTK": {
+  "checked": "2026-12-15",
+  "ipoDate": "2012-10-11"
+ },
+ "DUOT": {
+  "checked": "2026-12-15",
+  "lastSplit": "2020-01-17",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:14"
+ },
+ "CABA": {
+  "checked": "2026-12-15",
+  "ipoDate": "2019-10-25"
+ },
+ "AASE": {
+  "checked": "2026-12-15"
+ },
+ "SPWH": {
+  "checked": "2026-12-15",
+  "ipoDate": "2014-04-17"
+ },
+ "AIOK": {
+  "checked": "2026-12-15"
+ },
+ "STI": {
+  "checked": "2026-12-15",
+  "lastSplit": "2025-05-12",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:50"
+ },
+ "YAAS": {
+  "checked": "2026-12-15",
+  "ipoDate": "2024-12-20",
+  "lastSplit": "2026-11-27",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:6"
+ },
+ "CABO": {
+  "checked": "2026-12-15"
+ },
+ "BIYA": {
+  "checked": "2026-12-15",
+  "ipoDate": "2025-03-21",
+  "lastSplit": "2026-07-13",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:10"
+ },
+ "EPSM": {
+  "checked": "2026-12-15",
+  "ipoDate": "2025-03-26"
+ },
+ "BZAI": {
+  "checked": "2026-12-15"
+ },
+ "GNLN": {
+  "checked": "2026-12-15",
+  "ipoDate": "2019-04-18",
+  "lastSplit": "2026-04-06",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:8"
+ },
+ "MSAI": {
+  "checked": "2026-12-15",
+  "lastSplit": "2026-04-13",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:40"
+ },
+ "AKAN": {
+  "checked": "2026-12-15",
+  "ipoDate": "2022-03-15",
+  "lastSplit": "2026-04-13",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:4.5"
+ },
+ "XPON": {
+  "checked": "2026-12-15",
+  "ipoDate": "2022-04-01",
+  "lastSplit": "2026-07-21",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:12"
+ },
+ "PPCB": {
+  "checked": "2026-12-15",
+  "lastSplit": "2026-10-26",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:10"
+ },
+ "AACP": {
+  "checked": "2026-12-15",
+  "ipoDate": "2026-04-07"
+ },
+ "CRAC": {
+  "checked": "2026-12-15",
+  "ipoDate": "2025-11-07"
+ },
+ "ONCH": {
+  "checked": "2026-12-15",
+  "ipoDate": "2025-07-02"
+ },
+ "TRLN": {
+  "checked": "2026-12-15",
+  "lastSplit": "2026-11-30",
+  "lastSplitType": "reverse",
+  "lastSplitRatio": "1:35"
+ },
+ "BIII": {
+  "checked": "2026-12-15",
+  "ipoDate": "2026-01-06"
  }
 }

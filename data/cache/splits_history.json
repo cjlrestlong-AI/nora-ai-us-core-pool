@@ -565,5 +565,26 @@
    "ratio": "1:20",
    "type": "reverse"
   }
+ ],
+ "MEGL": [
+  {
+   "date": "2026-12-17",
+   "ratio": "1:100",
+   "type": "reverse"
+  }
+ ],
+ "DPU": [
+  {
+   "date": "2026-12-17",
+   "ratio": "1:50",
+   "type": "reverse"
+  }
+ ],
+ "PMAX": [
+  {
+   "date": "2026-12-17",
+   "ratio": "1:4",
+   "type": "reverse"
+  }
  ]
 }

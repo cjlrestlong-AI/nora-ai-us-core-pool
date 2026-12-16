@@ -4587,5 +4587,23 @@
  },
  "PPCB": {
   "date": "2025-01-29"
+ },
+ "ECX": {
+  "date": "2021-03-30"
+ },
+ "GFUZ": {
+  "date": "2025-09-30"
+ },
+ "CCOI": {
+  "date": null,
+  "olderThan": "2020-12-17"
+ },
+ "ELVA": {
+  "date": null,
+  "olderThan": "2020-12-17"
+ },
+ "ATPC": {
+  "date": null,
+  "olderThan": "2020-12-17"
  }
 }
